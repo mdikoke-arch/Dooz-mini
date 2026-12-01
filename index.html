@@ -3,182 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دوز | MTI</title>
+  <title>لابی دوز</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: #0f172a;
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      margin: 0; min-height: 100vh; background: #0b1220; color: #f8fafc;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .card {
-      width: 100%;
-      max-width: 380px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    .app {
+      width: 100%; max-width: 400px; background: #141e33; border: 1px solid #263554;
+      border-radius: 20px; padding: 20px; box-shadow: 0 14px 36px rgba(0,0,0,.45);
     }
-    h1 { margin: 0 0 8px; font-size: 22px; }
-    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
-    .mti-box {
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 15px;
-      font-weight: bold;
-      color: #38bdf8;
-      margin-bottom: 12px;
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #263554; margin-bottom: 16px;
+    }
+    .user-box { font-size: 13px; color: #cbd5e1; }
+    .coin-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #0b1220; border: 1px solid #f59e0b; border-radius: 999px;
+      padding: 6px 12px; font-size: 14px; font-weight: bold; color: #fbbf24;
+    }
+    .coin-pill img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+    .view { display: none; }
+    .view.active { display: block; }
+    h2 { margin: 0 0 12px; font-size: 19px; text-align: center; }
+    .lobby-grid { display: grid; gap: 10px; }
+    button.nav-btn {
+      width: 100%; border: none; border-radius: 14px; padding: 14px;
+      font-size: 15px; font-weight: bold; cursor: pointer; text-align: center;
+    }
+    .btn-game { background: #2563eb; color: #fff; }
+    .btn-shop { background: #0ea5e9; color: #fff; }
+    .btn-tk { background: #eab308; color: #0b1220; }
+    .btn-back {
+      background: #263554; color: #e2e8f0; border: none; border-radius: 10px;
+      padding: 9px 14px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 12px;
     }
     .board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0;
     }
     .cell {
-      aspect-ratio: 1 / 1;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 14px;
-      font-size: 32px;
-      font-weight: bold;
-      color: #f8fafc;
-      cursor: pointer;
+      aspect-ratio: 1 / 1; background: #0b1220; border: 1px solid #384d75;
+      border-radius: 14px; font-size: 32px; font-weight: bold; color: #f8fafc; cursor: pointer;
     }
     .cell.x { color: #38bdf8; }
     .cell.o { color: #fbbf24; }
-    .status { margin: 8px 0 14px; font-size: 15px; font-weight: bold; min-height: 22px; }
-    button.action {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      background: #2563eb;
-      color: #fff;
+    .status { text-align: center; font-size: 15px; font-weight: bold; min-height: 22px; margin-bottom: 8px; }
+    .row-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .pack {
+      background: #0b1220; border: 1px solid #263554; border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
     }
+    .pack-title { display: inline-flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }
+    .pack-title img { width: 20px; height: 20px; border-radius: 50%; }
+    .msg { text-align: center; font-size: 12px; color: #94a3b8; min-height: 18px; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>بازی دوز</h1>
-    <div class="sub" id="player-info">در حال بارگذاری...</div>
-    <div class="mti-box" id="mti-balance">موجودی کوین MTI: 0</div>
-    <div class="status" id="status">نوبت بازیکن X</div>
-    <div class="board" id="board"></div>
-    <button class="action" id="btn-reset">شروع مجدد</button>
-  </div>
+  <div class="app">
+    <div class="top-bar">
+      <div class="user-box" id="player-name">کاربر</div>
+      <div class="coin-pill">
+        <img src="m-coin.png" alt="M" />
+        <span id="coin-val">0</span>
+      </div>
+    </div>
 
+    <div class="view active" id="view-lobby">
+      <h2>لابی</h2>
+      <div class="lobby-grid">
+        <button class="nav-btn btn-game" id="go-game">ورود به بازی دوز (X / O)</button>
+        <button class="nav-btn btn-shop" id="go-shop">فروشگاه کوین</button>
+        <button class="nav-btn btn-tk" id="go-tk">اتصال Tonkeeper و Stars</button>
+      </div>
+      <div class="msg" id="lobby-msg"></div>
+    </div>
+
+    <div class="view" id="view-game">
+      <h2>دوز</h2>
+      <div class="status" id="game-status">نوبت X</div>
+      <div class="board" id="board"></div>
+      <div class="row-actions">
+        <button class="btn-back btn-game" id="btn-restart">شروع مجدد</button>
+        <button class="btn-back" data-back="lobby">بازگشت به لابی</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-shop">
+      <h2>فروشگاه</h2>
+      <div class="pack">
+        <span class="pack-title"><img src="m-coin.png" alt="M" /> بسته ۱۰۰</span>
+        <div class="row-actions">
+          <button class="btn-back btn-tk" id="buy-stars-100">Stars</button>
+          <button class="btn-back btn-shop" id="buy-ton-100">TON</button>
+        </div>
+      </div>
+      <div class="pack">
+        <span class="pack-title"><img src="m-coin.png" alt="M" /> بسته ۵۰۰</span>
+        <div class="row-actions">
+          <button class="btn-back btn-tk" id="buy-stars-500">Stars</button>
+          <button class="btn-back btn-shop" id="buy-ton-500">TON</button>
+        </div>
+      </div>
+      <div class="msg" id="shop-msg"></div>
+      <div class="row-actions">
+        <button class="btn-back" data-back="lobby">بازگشت به لابی</button>
+      </div>
+    </div>
+
+    <div class="view" id="view-tk">
+      <h2>Tonkeeper و Stars</h2>
+      <div class="lobby-grid">
+        <button class="nav-btn btn-tk" id="btn-connect-tk">اتصال کیف‌پول Tonkeeper</button>
+        <button class="nav-btn btn-shop" id="btn-open-stars">پرداخت با Telegram Stars</button>
+      </div>
+      <div class="msg" id="tk-msg"></div>
+      <div class="row-actions">
+        <button class="btn-back" data-back="lobby">بازگشت به لابی</button>
+      </div>
+    </div>
+  </div>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
+    // در صورت نیاز آدرس کیف‌پول TON مقصد را جایگزین کنید
+    const TON_WALLET = "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    const BOT_USERNAME = "Gramegame_bot";
+
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const playerName = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + u.id)) : "بازیکن مهمان";
-    const playerId = u && u.id ? String(u.id) : "guest";
-    const mtiKey = "mti_coins_" + playerId;
+    const uid = u && u.id ? String(u.id) : "guest";
+    const uname = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + uid)) : "بازیکن مهمان";
+    document.getElementById("player-name").textContent = uname;
 
-    document.getElementById("player-info").textContent = "بازیکن: " + playerName;
-
-    function getMti() {
+    const coinKey = "m_coin_balance_" + uid;
+    function readCoins() {
       try {
-        const v = Number(localStorage.getItem(mtiKey) || "0");
-        return Number.isFinite(v) && v >= 0 ? v : 0;
-      } catch (e) {
-        return 0;
-      }
+        const n = Number(localStorage.getItem(coinKey) || "0");
+        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+      } catch (e) { return 0; }
+    }
+    function writeCoins(val) {
+      const clean = Math.max(0, Math.floor(Number(val) || 0));
+      try { localStorage.setItem(coinKey, String(clean)); } catch (e) {}
+      document.getElementById("coin-val").textContent = String(clean);
+    }
+    function addCoins(amount) {
+      const n = Math.floor(Number(amount) || 0);
+      if (n > 0) writeCoins(readCoins() + n);
+    }
+    window.addCoins = addCoins;
+    writeCoins(readCoins());
+
+    const startRaw = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("coins") || "";
+    const coinMatch = String(startRaw).match(/^(?:coin_|m_|mti_|buy_)?(\d+)$/);
+    if (coinMatch) addCoins(Number(coinMatch[1]));
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + name);
+      if (target) target.classList.add("active");
     }
 
-    function setMti(val) {
-      const cleanVal = Math.max(0, Math.floor(Number(val) || 0));
-      try { localStorage.setItem(mtiKey, String(cleanVal)); } catch (e) {}
-      document.getElementById("mti-balance").textContent = "موجودی کوین MTI: " + cleanVal;
+    document.getElementById("go-game").onclick = () => showView("game");
+    document.getElementById("go-shop").onclick = () => showView("shop");
+    document.getElementById("go-tk").onclick = () => showView("tk");
+    document.querySelectorAll("[data-back]").forEach(b => {
+      b.onclick = () => showView(b.getAttribute("data-back"));
+    });
+
+    function openTg(url) {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+    }
+    function openExt(url) {
+      if (tg && tg.openLink) tg.openLink(url);
+      else window.open(url, "_blank");
     }
 
-    function addMtiCoin(amount) {
-      const addVal = Math.floor(Number(amount) || 0);
-      if (addVal > 0) {
-        setMti(getMti() + addVal);
-      }
-    }
-    window.addMtiCoin = addMtiCoin;
+    document.getElementById("buy-stars-100").onclick = () => {
+      document.getElementById("shop-msg").textContent = "در حال انتقال به ربات برای پرداخت Stars...";
+      openTg("https://t.me/" + BOT_USERNAME + "?start=stars_100");
+    };
+    document.getElementById("buy-stars-500").onclick = () => {
+      document.getElementById("shop-msg").textContent = "در حال انتقال به ربات برای پرداخت Stars...";
+      openTg("https://t.me/" + BOT_USERNAME + "?start=stars_500");
+    };
+    document.getElementById("buy-ton-100").onclick = () => {
+      document.getElementById("shop-msg").textContent = "در حال انتقال به ربات برای پرداخت TON...";
+      openTg("https://t.me/" + BOT_USERNAME + "?start=ton_100");
+    };
+    document.getElementById("buy-ton-500").onclick = () => {
+      document.getElementById("shop-msg").textContent = "در حال انتقال به ربات برای پرداخت TON...";
+      openTg("https://t.me/" + BOT_USERNAME + "?start=ton_500");
+    };
 
-    setMti(getMti());
+    document.getElementById("btn-connect-tk").onclick = () => {
+      const tkUrl = "https://app.tonkeeper.com/transfer/" + encodeURIComponent(TON_WALLET) + "?amount=100000000&text=" + encodeURIComponent("uid_" + uid);
+      openExt(tkUrl);
+      document.getElementById("tk-msg").textContent = "Tonkeeper باز شد؛ پس از تایید واریز، موجودی در ربات ثبت می‌شود.";
+    };
+    document.getElementById("btn-open-stars").onclick = () => {
+      openTg("https://t.me/" + BOT_USERNAME + "?start=stars_menu");
+      document.getElementById("tk-msg").textContent = "بخش پرداخت Stars در ربات باز شد.";
+    };
 
-    // اگر مقدار خرید/شارژ از طریق start_param یا query (?mti=100) ارسال شده باشد
-    const rawParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("mti") || "";
-    const matchMti = String(rawParam).match(/^(?:mti_|buy_)?(\d+)$/);
-    if (matchMti) {
-      addMtiCoin(Number(matchMti[1]));
-    }
-
-    const wins = [
+    const lines = [
       [0,1,2],[3,4,5],[6,7,8],
       [0,3,6],[1,4,7],[2,5,8],
       [0,4,8],[2,4,6]
     ];
-
-    let grid = Array(9).fill("");
+    let cells = Array(9).fill("");
     let turn = "X";
-    let over = false;
+    let finished = false;
 
-    const boardEl = document.getElementById("board");
-    const statusEl = document.getElementById("status");
+    const board = document.getElementById("board");
+    const gStatus = document.getElementById("game-status");
 
-    function checkWinner() {
-      for (const [a,b,c] of wins) {
-        if (grid[a] && grid[a] === grid[b] && grid[a] === grid[c]) return grid[a];
+    function winner() {
+      for (const [a,b,c] of lines) {
+        if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) return cells[a];
       }
-      return grid.every(Boolean) ? "DRAW" : "";
+      return cells.every(Boolean) ? "DRAW" : "";
     }
 
-    function render() {
-      boardEl.innerHTML = "";
-      grid.forEach((val, idx) => {
+    function drawBoard() {
+      board.innerHTML = "";
+      cells.forEach((v, i) => {
         const btn = document.createElement("button");
-        btn.className = "cell" + (val ? " " + val.toLowerCase() : "");
-        btn.textContent = val;
-        btn.onclick = () => play(idx);
-        boardEl.appendChild(btn);
+        btn.className = "cell" + (v ? " " + v.toLowerCase() : "");
+        btn.textContent = v;
+        btn.onclick = () => move(i);
+        board.appendChild(btn);
       });
     }
 
-    function play(idx) {
-      if (over || grid[idx]) return;
-      grid[idx] = turn;
-      const res = checkWinner();
-      if (res) {
-        over = true;
-        statusEl.textContent = res === "DRAW" ? "بازی مساوی شد!" : ("برنده: " + res);
-        render();
+    function move(i) {
+      if (finished || cells[i]) return;
+      cells[i] = turn;
+      const w = winner();
+      if (w) {
+        finished = true;
+        gStatus.textContent = w === "DRAW" ? "مساوی" : ("برنده: " + w);
+        drawBoard();
         return;
       }
       turn = turn === "X" ? "O" : "X";
-      statusEl.textContent = "نوبت بازیکن " + turn;
-      render();
+      gStatus.textContent = "نوبت " + turn;
+      drawBoard();
     }
 
-    function resetGame() {
-      grid = Array(9).fill("");
+    function restart() {
+      cells = Array(9).fill("");
       turn = "X";
-      over = false;
-      statusEl.textContent = "نوبت بازیکن X";
-      render();
+      finished = false;
+      gStatus.textContent = "نوبت X";
+      drawBoard();
     }
 
-    document.getElementById("btn-reset").onclick = resetGame;
-    render();
+    document.getElementById("btn-restart").onclick = restart;
+    drawBoard();
   </script>
 </body>
 </html>
