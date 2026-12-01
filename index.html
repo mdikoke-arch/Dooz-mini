@@ -2,256 +2,195 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GermGame | لابی</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دوز | Dooz</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --bg:#0b1120; --card:#151f32; --soft:#1e293b; --border:rgba(148,163,184,.2); --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
-    body.light { --bg:#f1f5f9; --card:#ffffff; --soft:#e2e8f0; --border:rgba(15,23,42,.14); --text:#0f172a; --muted:#475569; --accent:#0284c7; }
-    * { box-sizing:border-box; font-family:Tahoma,sans-serif; user-select:none; }
-    body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); padding:12px 14px 80px; transition:background .2s,color .2s; }
-    .wrap { max-width:430px; margin:0 auto; }
-    .ltr { direction:ltr; unicode-bidi:embed; display:inline-block; }
-    .topbar,.banner,.card-box { background:var(--card); border:1px solid var(--border); border-radius:16px; margin-bottom:12px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; padding:10px 14px; }
-    .theme-btn { background:var(--soft); border:1px solid var(--border); color:var(--text); border-radius:11px; width:38px; height:36px; font-size:17px; cursor:pointer; }
-    .banner { background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0369a1); border-color:rgba(56,189,248,.35); color:#f8fafc; padding:16px; display:flex; justify-content:space-between; align-items:center; }
-    .tabs2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
-    .tabs3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
-    .tab-btn { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:10px 8px; border-radius:12px; font-weight:bold; font-size:12px; cursor:pointer; }
-    .tab-btn.active { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border-color:transparent; }
-    .empty-box { background:var(--card); border:1px dashed var(--border); border-radius:18px; padding:36px 16px; text-align:center; color:var(--muted); font-size:13px; }
-    .card-box { padding:16px; border-radius:18px; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; text-align:center; }
-    .stat { background:var(--soft); border-radius:12px; padding:10px 6px; }
-    .avatars { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:10px 0 14px; }
-    .av { background:var(--soft); border:2px solid transparent; border-radius:12px; padding:7px 0; font-size:22px; text-align:center; cursor:pointer; }
-    .av.active { border-color:var(--accent); background:rgba(56,189,248,.15); }
-    .inp,.link-box { width:100%; border-radius:11px; border:1px solid var(--border); background:var(--soft); color:var(--text); padding:10px 12px; font-size:13px; margin-top:6px; user-select:text; }
-    .link-box { font-size:11px; color:var(--accent); word-break:break-all; }
-    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
-    .btn-p { width:100%; padding:11px; border-radius:12px; border:none; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-weight:bold; font-size:13px; cursor:pointer; }
-    .btn-s { width:100%; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--soft); color:var(--text); font-weight:bold; font-size:13px; cursor:pointer; }
-    .f-row { display:flex; justify-content:space-between; align-items:center; background:var(--soft); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:13px; }
-    .m-btn { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:5px 10px; font-size:11px; cursor:pointer; margin-right:6px; }
-    .nav { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 0 10px; z-index:50; }
-    .n-btn { background:none; border:none; color:var(--muted); font-size:12px; font-weight:bold; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .n-btn.active { color:var(--accent); }
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      font-size: 32px;
+      font-weight: bold;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .cell.x { color: #38bdf8; }
+    .cell.o { color: #fbbf24; }
+    .status { margin: 10px 0 14px; font-size: 15px; font-weight: bold; min-height: 22px; }
+    .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    button.action {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+    button.secondary { background: #334155; color: #e2e8f0; }
+    .invite-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #334155;
+      font-size: 12px;
+      color: #cbd5e1;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span id="top-av" style="font-size:21px;">🦁</span>
-        <div>
-          <div id="top-name" style="font-weight:bold;font-size:13px;">SavasH</div>
-          <div id="top-user" class="ltr" style="font-size:11px;color:var(--muted);">@bigsavash</div>
-        </div>
-      </div>
-      <button id="btn-theme" type="button" class="theme-btn">🌙</button>
+  <div class="card">
+    <h1>بازی دوز</h1>
+    <div class="sub" id="player-info">در حال بارگذاری...</div>
+    <div class="status" id="status">نوبت بازیکن X</div>
+    <div class="board" id="board"></div>
+    <div class="btns">
+      <button class="action" id="btn-reset">شروع مجدد</button>
+      <button class="action secondary" id="btn-mode">حالت: ۲ نفره</button>
+      <button class="action secondary" id="btn-invite">دعوت دوست</button>
     </div>
-
-    <div id="page-games">
-      <div class="banner">
-        <div>
-          <div style="font-weight:bold;font-size:17px;">GermGame</div>
-          <div style="font-size:12px;color:#bae6fd;margin-top:4px;">دور هم، هر جا که باشی</div>
-        </div>
-        <div style="font-size:28px;">🎮</div>
-      </div>
-      <div class="tabs2">
-        <button id="tab-board" type="button" class="tab-btn active">🎲 بازی‌های تخته‌ای</button>
-        <button id="tab-card" type="button" class="tab-btn">🃏 بازی‌های کارتی</button>
-      </div>
-      <div id="box-board" class="empty-box">هنوز بازی تخته‌ای اضافه نشده است</div>
-      <div id="box-card" class="empty-box" style="display:none;">هنوز بازی کارتی اضافه نشده است</div>
-    </div>
-
-    <div id="page-friends" style="display:none;">
-      <div class="tabs3">
-        <button id="ftab-list" type="button" class="tab-btn active">دوستان</button>
-        <button id="ftab-req" type="button" class="tab-btn">درخواست‌ها</button>
-        <button id="ftab-add" type="button" class="tab-btn">افزودن</button>
-      </div>
-      <div id="fbox-list" class="card-box">
-        <div id="friends-list" style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">لیست دوستان شما خالی است</div>
-      </div>
-      <div id="fbox-req" class="card-box" style="display:none;">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">📥 دعوت‌های دریافتی</div>
-        <div id="inc-list" style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">دعوت جدیدی ندارید</div>
-        <div style="font-size:12px;color:var(--muted);margin:12px 0 8px;">📤 دعوت‌های ارسالی</div>
-        <div id="sent-list" style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0;">دعوت ارسالی ندارید</div>
-      </div>
-      <div id="fbox-add" class="card-box" style="display:none;">
-        <div style="font-size:12px;font-weight:bold;">دعوت دوست با لینک اختصاصی:</div>
-        <div id="inv-link" class="link-box ltr"></div>
-        <div class="row2">
-          <button id="btn-copy" type="button" class="btn-s">کپی لینک</button>
-          <button id="btn-share" type="button" class="btn-p">ارسال در تلگرام</button>
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:16px;">ثبت یوزرنیم یا شناسه دوست:</div>
-        <input id="inp-friend" class="inp" type="text" placeholder="مثلاً @username یا 123456789" />
-        <button id="btn-add-f" type="button" class="btn-p" style="margin-top:8px;">ثبت دعوت</button>
-        <div id="f-msg" style="font-size:12px;color:var(--accent);text-align:center;margin-top:8px;"></div>
-      </div>
-    </div>
-
-    <div id="page-profile" style="display:none;">
-      <div class="card-box">
-        <div style="text-align:center;">
-          <div id="p-av" style="font-size:48px;">🦁</div>
-          <div id="p-name" style="font-weight:bold;font-size:16px;margin-top:4px;">SavasH</div>
-          <div id="p-user" class="ltr" style="font-size:12px;color:var(--muted);">@bigsavash</div>
-        </div>
-        <div class="stats">
-          <div class="stat"><div style="font-size:11px;color:var(--muted);">بازی‌ها</div><strong style="font-size:17px;">0</strong></div>
-          <div class="stat"><div style="font-size:11px;color:var(--muted);">بردها</div><strong style="font-size:17px;color:#22c55e;">0</strong></div>
-          <div class="stat"><div style="font-size:11px;color:var(--muted);">باخت‌ها</div><strong style="font-size:17px;color:#ef4444;">0</strong></div>
-        </div>
-        <div style="font-size:12px;color:var(--muted);">نام کاربری (Username):</div>
-        <input id="inp-user" class="inp" type="text" placeholder="مثلاً bigsavash" />
-        <div style="font-size:12px;color:var(--muted);margin-top:10px;">نام نمایشی:</div>
-        <input id="inp-name" class="inp" type="text" placeholder="نام نمایشی" />
-        <div style="font-size:12px;color:var(--muted);margin-top:12px;">آواتار آماده:</div>
-        <div id="av-grid" class="avatars">
-          <div class="av active" data-av="🦁">🦁</div><div class="av" data-av="🐼">🐼</div>
-          <div class="av" data-av="🦊">🦊</div><div class="av" data-av="🐯">🐯</div>
-          <div class="av" data-av="🐺">🐺</div><div class="av" data-av="🐸">🐸</div>
-          <div class="av" data-av="🐨">🐨</div><div class="av" data-av="🐵">🐵</div>
-          <div class="av" data-av="🦄">🦄</div><div class="av" data-av="🐙">🐙</div>
-          <div class="av" data-av="🐧">🐧</div><div class="av" data-av="🦅">🦅</div>
-        </div>
-        <button id="btn-save" type="button" class="btn-p">ذخیره پروفایل</button>
-        <div id="p-msg" style="font-size:12px;color:#22c55e;text-align:center;margin-top:8px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="nav">
-    <button id="nav-games" type="button" class="n-btn active"><span>🎮</span><span>بازی‌ها</span></button>
-    <button id="nav-friends" type="button" class="n-btn"><span>👥</span><span>دوستان</span></button>
-    <button id="nav-profile" type="button" class="n-btn"><span>👤</span><span>پروفایل</span></button>
+    <div class="invite-box" id="invite-box"></div>
   </div>
 
   <script>
-    (function () {
-      var BOT_USERNAME = "Gramegame_bot", APP_SHORT_NAME = "app";
-      var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-      var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem("germ_lobby_v4") || "{}"); } catch (e) {}
-      var st = {
-        name: saved.name || (tgUser && tgUser.first_name) || "SavasH",
-        user: saved.user || (tgUser && tgUser.username ? "@" + tgUser.username : "@bigsavash"),
-        av: saved.av || "🦁",
-        theme: saved.theme || "dark",
-        friends: Array.isArray(saved.friends) ? saved.friends : [],
-        inc: Array.isArray(saved.inc) ? saved.inc : [],
-        sent: Array.isArray(saved.sent) ? saved.sent : []
-      };
-      var $ = function (id) { return document.getElementById(id); };
-      var clean = function (v) { return String(v || "").trim().replace(/^@+/, ""); };
-      var save = function () { try { localStorage.setItem("germ_lobby_v4", JSON.stringify(st)); } catch (e) {} };
-      function invLink() {
-        var idPart = (tgUser && tgUser.id) ? String(tgUser.id) : clean(st.user || "savash");
-        return "https://t.me/" + BOT_USERNAME + "/" + APP_SHORT_NAME + "?startapp=inv_" + idPart.replace(/[^a-zA-Z0-9_]/g, "");
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const playerName = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + u.id)) : "بازیکن مهمان";
+    const playerId = u && u.id ? String(u.id) : "guest";
+    document.getElementById("player-info").textContent = "بازیکن: " + playerName;
+
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    let grid = Array(9).fill("");
+    let turn = "X";
+    let over = false;
+    let vsBot = false;
+
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const modeBtn = document.getElementById("btn-mode");
+    const inviteBox = document.getElementById("invite-box");
+
+    function inviteUrl() {
+      return "https://t.me/Gramegame_bot/lobby?startapp=dooz_" + encodeURIComponent(playerId);
+    }
+    inviteBox.textContent = "لینک دعوت: " + inviteUrl();
+
+    function checkWinner() {
+      for (const [a,b,c] of wins) {
+        if (grid[a] && grid[a] === grid[b] && grid[a] === grid[c]) return grid[a];
       }
-      function checkStart() {
-        var p = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("startapp") || "";
-        if (p.indexOf("inv_") === 0) {
-          var who = p.slice(4);
-          if (who && st.inc.indexOf(who) === -1 && st.friends.indexOf(who) === -1) { st.inc.push(who); save(); }
-        }
-      }
-      function applyTheme() {
-        var l = st.theme === "light";
-        document.body.classList.toggle("light", l);
-        $("btn-theme").textContent = l ? "☀️" : "🌙";
-      }
-      function renderProfile() {
-        $("top-av").textContent = $("p-av").textContent = st.av;
-        $("top-name").textContent = $("p-name").textContent = st.name;
-        $("top-user").textContent = $("p-user").textContent = st.user;
-        $("inp-user").value = clean(st.user);
-        $("inp-name").value = st.name;
-        $("inv-link").textContent = invLink();
-        document.querySelectorAll(".av").forEach(function (el) { el.classList.toggle("active", el.getAttribute("data-av") === st.av); });
-      }
-      function renderList(boxId, arr, emptyText, onAccept) {
-        var b = $(boxId);
-        if (!arr.length) { b.innerHTML = emptyText; return; }
-        b.innerHTML = "";
-        arr.forEach(function (item, idx) {
-          var r = document.createElement("div"); r.className = "f-row";
-          r.innerHTML = "<span class='ltr'>" + item + "</span>";
-          var acts = document.createElement("div");
-          if (onAccept) {
-            var a = document.createElement("button"); a.type = "button"; a.className = "m-btn"; a.textContent = "قبول";
-            a.onclick = function () { onAccept(item, idx); };
-            acts.appendChild(a);
-          }
-          var d = document.createElement("button"); d.type = "button"; d.className = "m-btn"; d.textContent = "حذف";
-          d.onclick = function () { arr.splice(idx, 1); save(); renderFriends(); };
-          acts.appendChild(d); r.appendChild(acts); b.appendChild(r);
-        });
-      }
-      function renderFriends() {
-        renderList("friends-list", st.friends, "لیست دوستان شما خالی است");
-        renderList("inc-list", st.inc, "دعوت جدیدی ندارید", function (who, idx) {
-          if (st.friends.indexOf(who) === -1) st.friends.push(who);
-          st.inc.splice(idx, 1); save(); renderFriends();
-        });
-        renderList("sent-list", st.sent, "دعوت ارسالی ندارید");
-      }
-      function showPage(p) {
-        ["games","friends","profile"].forEach(function (k) {
-          $("page-" + k).style.display = k === p ? "block" : "none";
-          $("nav-" + k).classList.toggle("active", k === p);
-        });
-      }
-      $("btn-theme").onclick = function () { st.theme = st.theme === "dark" ? "light" : "dark"; applyTheme(); save(); };
-      $("nav-games").onclick = function () { showPage("games"); };
-      $("nav-friends").onclick = function () { $("inv-link").textContent = invLink(); renderFriends(); showPage("friends"); };
-      $("nav-profile").onclick = function () { $("p-msg").textContent = ""; renderProfile(); showPage("profile"); };
-      $("tab-board").onclick = function () { $("tab-board").classList.add("active"); $("tab-card").classList.remove("active"); $("box-board").style.display = "block"; $("box-card").style.display = "none"; };
-      $("tab-card").onclick = function () { $("tab-card").classList.add("active"); $("tab-board").classList.remove("active"); $("box-card").style.display = "block"; $("box-board").style.display = "none"; };
-      ["list","req","add"].forEach(function (t) {
-        $("ftab-" + t).onclick = function () {
-          ["list","req","add"].forEach(function (x) {
-            $("ftab-" + x).classList.toggle("active", x === t);
-            $("fbox-" + x).style.display = x === t ? "block" : "none";
-          });
-          if (t === "add") { $("f-msg").textContent = ""; $("inv-link").textContent = invLink(); }
-          else renderFriends();
-        };
+      return grid.every(Boolean) ? "DRAW" : "";
+    }
+
+    function render() {
+      boardEl.innerHTML = "";
+      grid.forEach((val, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "cell" + (val ? " " + val.toLowerCase() : "");
+        btn.textContent = val;
+        btn.onclick = () => play(idx);
+        boardEl.appendChild(btn);
       });
-      $("btn-copy").onclick = function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(invLink()).catch(function () {});
-        $("f-msg").textContent = "لینک دعوت کپی شد";
-      };
-      $("btn-share").onclick = function () {
-        var u = "https://t.me/share/url?url=" + encodeURIComponent(invLink()) + "&text=" + encodeURIComponent("بیا داخل GermGame بازی کنیم!");
-        if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank");
-      };
-      $("btn-add-f").onclick = function () {
-        var c = clean($("inp-friend").value); if (!c) return;
-        var fmt = /^\d+$/.test(c) ? c : "@" + c;
-        if (st.sent.indexOf(fmt) === -1) st.sent.push(fmt);
-        save(); $("inp-friend").value = ""; renderFriends();
-        $("f-msg").textContent = "دعوت برای " + fmt + " ثبت شد؛ لینک دعوت را بفرست";
-      };
-      document.querySelectorAll(".av").forEach(function (el) {
-        el.onclick = function () { st.av = this.getAttribute("data-av") || "🦁"; renderProfile(); };
-      });
-      $("btn-save").onclick = function () {
-        var u = clean($("inp-user").value), n = ($("inp-name").value || "").trim();
-        if (u) st.user = "@" + u; if (n) st.name = n;
-        save(); renderProfile(); $("p-msg").textContent = "تغییرات پروفایل ذخیره شد";
-      };
-      checkStart(); applyTheme(); renderProfile(); renderFriends();
-    })();
+    }
+
+    function botMove() {
+      if (over || !vsBot || turn !== "O") return;
+      const empty = grid.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+      if (!empty.length) return;
+      const pick = empty[Math.floor(Math.random() * empty.length)];
+      grid[pick] = "O";
+      const res = checkWinner();
+      if (res) {
+        over = true;
+        statusEl.textContent = res === "DRAW" ? "بازی مساوی شد!" : ("برنده: " + res);
+      } else {
+        turn = "X";
+        statusEl.textContent = "نوبت بازیکن X";
+      }
+      render();
+    }
+
+    function play(idx) {
+      if (over || grid[idx]) return;
+      grid[idx] = turn;
+      const res = checkWinner();
+      if (res) {
+        over = true;
+        statusEl.textContent = res === "DRAW" ? "بازی مساوی شد!" : ("برنده: " + res);
+        render();
+        return;
+      }
+      turn = turn === "X" ? "O" : "X";
+      statusEl.textContent = "نوبت بازیکن " + turn;
+      render();
+      if (vsBot && turn === "O") setTimeout(botMove, 260);
+    }
+
+    function resetGame() {
+      grid = Array(9).fill("");
+      turn = "X";
+      over = false;
+      statusEl.textContent = "نوبت بازیکن X";
+      render();
+    }
+
+    document.getElementById("btn-reset").onclick = resetGame;
+    modeBtn.onclick = () => {
+      vsBot = !vsBot;
+      modeBtn.textContent = vsBot ? "حالت: تک‌نفره (ربات)" : "حالت: ۲ نفره";
+      resetGame();
+    };
+    document.getElementById("btn-invite").onclick = () => {
+      const link = inviteUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("بیا با هم دوز بازی کنیم!");
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
+    };
+
+    render();
   </script>
 </body>
 </html>
