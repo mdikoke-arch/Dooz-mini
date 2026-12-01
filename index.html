@@ -3,212 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لابی کازینو | دوز و بلک‌جک</title>
+  <title>VIP باشگاه ویژه</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body {
       margin: 0; min-height: 100vh; color: #f8fafc;
-      background: radial-gradient(circle at top, #1b2845 0%, #090d16 70%);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      background: radial-gradient(circle at top, #17233b 0%, #070b14 75%);
+      display: flex; justify-content: center; padding: 12px;
     }
-    .casino-shell {
+    .shell {
       width: 100%; max-width: 420px;
-      background: linear-gradient(180deg, rgba(20,29,48,0.96) 0%, rgba(11,16,29,0.98) 100%);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 24px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.65), 0 0 24px rgba(245, 158, 11, 0.12);
+      background: linear-gradient(180deg, #101829 0%, #080d17 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 26px; padding: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75), 0 0 24px rgba(251,191,36,0.14);
     }
     .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-bottom: 14px; margin-bottom: 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px;
     }
-    .vip-tag { font-size: 11px; color: #fbbf24; letter-spacing: 0.5px; }
-    .player-label { font-size: 14px; font-weight: bold; color: #f1f5f9; }
-    .coin-badge {
+    .coin-pill {
       display: inline-flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, #271c07 0%, #111827 100%);
-      border: 1px solid #f59e0b; border-radius: 999px;
-      padding: 6px 12px; font-size: 14px; font-weight: bold; color: #fcd34d;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+      background: #0d1526; border: 1.5px solid #fbbf24; border-radius: 999px;
+      padding: 5px 12px 5px 6px; font-weight: bold; font-size: 15px; color: #fef08a;
     }
-    .coin-badge img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
-    .hero-banner {
-      background: linear-gradient(120deg, rgba(245,158,11,0.18), rgba(14,165,233,0.14));
-      border: 1px solid rgba(251,191,36,0.28); border-radius: 18px;
-      padding: 14px; margin-bottom: 14px; text-align: center;
+    .coin-pill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .user-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: bold; font-size: 14px; color: #f1f5f9;
     }
-    .hero-title { margin: 0 0 4px; font-size: 19px; font-weight: bold; color: #fef08a; }
-    .hero-sub { font-size: 12px; color: #cbd5e1; }
+    .av-dot {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #06b6d4);
+      color: #070b14; display: grid; place-items: center; font-weight: bold;
+    }
+    .vip-banner {
+      background: linear-gradient(145deg, rgba(245,158,11,0.22), rgba(6,182,212,0.14));
+      border: 2px solid #fbbf24; border-radius: 20px;
+      padding: 14px; text-align: center; margin-bottom: 14px;
+      box-shadow: 0 0 20px rgba(251,191,36,0.22);
+    }
+    .crown { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+    .vip-code { font-size: 24px; font-weight: 900; color: #fef08a; letter-spacing: 1px; }
+    .vip-sub { font-size: 13px; font-weight: bold; color: #f8fafc; margin-top: 2px; }
     .view { display: none; }
     .view.active { display: block; }
-    .game-cards { display: grid; gap: 12px; }
-    .casino-card {
-      background: linear-gradient(145deg, #172238, #0e1524);
-      border: 1px solid rgba(148,163,184,0.2); border-radius: 18px;
-      padding: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .cards-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .tile {
+      background: linear-gradient(160deg, #152036 0%, #0b111e 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.5); border-radius: 20px;
+      padding: 12px; text-align: center; cursor: pointer;
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.08);
     }
-    .casino-card.gold { border-color: rgba(245,158,11,0.45); }
-    .card-info h3 { margin: 0 0 4px; font-size: 15px; color: #fff; }
-    .card-info p { margin: 0; font-size: 12px; color: #94a3b8; }
-    .play-btn {
-      border: none; border-radius: 12px; padding: 10px 14px;
-      font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+    .tile-art {
+      height: 82px; border-radius: 14px; margin-bottom: 8px;
+      display: grid; place-items: center; font-weight: 900;
+      background: #080d17; border: 1px solid rgba(251,191,36,0.25);
     }
-    .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #090d16; }
-    .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
-    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
-    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .xo-art { font-size: 26px; color: #38bdf8; letter-spacing: 4px; text-shadow: 0 0 10px rgba(56,189,248,0.6); }
+    .bj-art { background: radial-gradient(circle, #14532d 0%, #052e16 100%); color: #fef08a; font-size: 22px; }
+    .sh-art { color: #fbbf24; font-size: 22px; }
+    .tk-art { color: #22d3ee; font-size: 20px; }
+    .tile-title { font-size: 14px; font-weight: bold; color: #fff; }
+    .tile-en { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0; }
     .cell {
-      aspect-ratio: 1 / 1; background: #090d16; border: 1px solid rgba(251,191,36,0.3);
-      border-radius: 16px; font-size: 32px; font-weight: bold; color: #f8fafc; cursor: pointer;
+      aspect-ratio: 1/1; background: #090e1a; border: 1.5px solid rgba(251,191,36,0.4);
+      border-radius: 14px; font-size: 30px; font-weight: bold; color: #fff; cursor: pointer;
     }
-    .cell.x { color: #38bdf8; text-shadow: 0 0 12px rgba(56,189,248,0.45); }
-    .cell.o { color: #fbbf24; text-shadow: 0 0 12px rgba(251,191,36,0.45); }
-    .table-box {
-      background: radial-gradient(circle, #113227 0%, #091712 100%);
-      border: 1px solid rgba(16,185,129,0.35); border-radius: 18px;
-      padding: 14px; margin: 12px 0; text-align: center;
+    .cell.x { color: #38bdf8; }
+    .cell.o { color: #fbbf24; }
+    .felt {
+      background: radial-gradient(circle, #134e3a 0%, #071b14 100%);
+      border: 1.5px solid #fbbf24; border-radius: 18px; padding: 12px; margin: 10px 0; text-align: center;
     }
-    .status-line { text-align: center; font-size: 14px; font-weight: bold; color: #fde68a; min-height: 22px; margin: 8px 0; }
-    .action-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-    .shop-item {
-      background: #0e1524; border: 1px solid rgba(245,158,11,0.28); border-radius: 16px;
-      padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    .status { text-align: center; font-size: 13px; font-weight: bold; color: #fde68a; min-height: 20px; margin: 6px 0; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .act {
+      border: none; border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: bold; cursor: pointer;
+      background: linear-gradient(135deg, #fde047, #d97706); color: #070b14;
     }
-    .shop-item-left { display: inline-flex; align-items: center; gap: 8px; font-weight: bold; font-size: 14px; }
-    .shop-item-left img { width: 22px; height: 22px; border-radius: 50%; }
-    .hint { text-align: center; font-size: 12px; color: #94a3b8; min-height: 18px; margin-top: 10px; }
+    .act.sec { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+    .pack {
+      background: #0b111e; border: 1px solid rgba(251,191,36,0.35); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .note { text-align: center; font-size: 11px; color: #94a3b8; min-height: 16px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="casino-shell">
+  <div class="shell">
     <div class="top-bar">
-      <div>
-        <div class="vip-tag">ROYAL ARENA</div>
-        <div class="player-label" id="player-name">بازیکن</div>
-      </div>
-      <div class="coin-badge">
-        <img src="m-coin.png?v=2" alt="M" />
+      <div class="coin-pill">
+        <img src="m-coin.png?v=3" alt="M" />
         <span id="coin-val">0</span>
       </div>
+      <div class="user-box">
+        <span id="player-name">ساواش</span>
+        <span class="av-dot" id="av-letter">S</span>
+      </div>
+    </div>
+
+    <div class="vip-banner">
+      <div class="crown">👑</div>
+      <div class="vip-code">VIP</div>
+      <div class="vip-sub">باشگاه ویژه</div>
     </div>
 
     <div class="view active" id="view-lobby">
-      <div class="hero-banner">
-        <div class="hero-title">سالن بازی‌های دوز و بلک‌جک</div>
-        <div class="hero-sub">میز خودت را انتخاب کن، با کوین M بازی کن و موجودی را شارژ کن</div>
-      </div>
-
-      <div class="game-cards">
-        <div class="casino-card gold">
-          <div class="card-info">
-            <h3>میز دوز (X / O)</h3>
-            <p>رقابت سریع ۳×۳ با کارمزد سیستم برای حفظ استخر</p>
-          </div>
-          <button class="play-btn btn-gold" id="open-dooz">ورود به میز</button>
+      <div class="cards-2x2">
+        <div class="tile" id="go-dooz">
+          <div class="tile-art xo-art">X O X</div>
+          <div class="tile-title">بازی دوز</div>
+          <div class="tile-en">Tic-Tac-Toe</div>
         </div>
-
-        <div class="casino-card gold">
-          <div class="card-info">
-            <h3>میز بلک‌جک (21)</h3>
-            <p>نزدیک‌تر به ۲۱ شو؛ برد ۱:۱ و کنترل ریسک استخر</p>
-          </div>
-          <button class="play-btn btn-gold" id="open-bj">ورود به میز</button>
+        <div class="tile" id="go-bj">
+          <div class="tile-art bj-art">21 ♦</div>
+          <div class="tile-title">بلک جک</div>
+          <div class="tile-en">Blackjack</div>
         </div>
-
-        <div class="casino-card">
-          <div class="card-info">
-            <h3>فروشگاه کوین M</h3>
-            <p>خرید بسته‌های کوین با Telegram Stars و TON</p>
-          </div>
-          <button class="play-btn btn-cyan" id="open-shop">فروشگاه</button>
+        <div class="tile" id="go-shop">
+          <div class="tile-art sh-art">🪙 M</div>
+          <div class="tile-title">فروشگاه سکه</div>
+          <div class="tile-en">Shop</div>
         </div>
-
-        <div class="casino-card">
-          <div class="card-info">
-            <h3>Tonkeeper و Stars</h3>
-            <p>اتصال کیف‌پول Tonkeeper و پرداخت مستقیم</p>
-          </div>
-          <button class="play-btn btn-dark" id="open-tk">اتصال</button>
+        <div class="tile" id="go-tk">
+          <div class="tile-art tk-art">💎 ★</div>
+          <div class="tile-title">کیف پول و ستاره</div>
+          <div class="tile-en">اتصال و پرداخت</div>
         </div>
       </div>
-      <div class="hint" id="lobby-hint"></div>
+      <div class="note" id="lobby-note"></div>
     </div>
 
     <div class="view" id="view-dooz">
-      <div class="hero-banner">
-        <div class="hero-title">میز دوز (X / O)</div>
-        <div class="hero-sub">شرط هر دست ۱۰ کوین M • ۱۰٪ کارمزد استخر</div>
-      </div>
-      <div class="status-line" id="dooz-status">نوبت X</div>
+      <div class="status" id="dooz-status">نوبت X • ورودی ۱۰ کوین</div>
       <div class="board" id="board"></div>
-      <div class="action-row">
-        <button class="play-btn btn-gold" id="dooz-new">دست جدید</button>
-        <button class="play-btn btn-dark" data-nav="lobby">لابی</button>
+      <div class="btn-row">
+        <button class="act" id="dooz-reset">دست جدید</button>
+        <button class="act sec" data-go="lobby">لابی</button>
       </div>
     </div>
 
     <div class="view" id="view-bj">
-      <div class="hero-banner">
-        <div class="hero-title">میز بلک‌جک (21)</div>
-        <div class="hero-sub">برد ۱:۱ • عدم ایجاد کوین بدون پشتوانه</div>
+      <div class="felt">
+        <div class="status" id="bj-dealer">دیلر: ?</div>
+        <div class="status" id="bj-player">شما: ?</div>
+        <div class="status" id="bj-status">شرط را انتخاب کنید</div>
       </div>
-      <div class="table-box">
-        <div class="status-line" id="bj-dealer">دیلر: ?</div>
-        <div class="status-line" id="bj-player">شما: ?</div>
-        <div class="status-line" id="bj-status">مبلغ شرط را انتخاب کنید</div>
-      </div>
-      <div class="action-row">
-        <button class="play-btn btn-gold" data-bet="10">شرط ۱۰</button>
-        <button class="play-btn btn-gold" data-bet="25">شرط ۲۵</button>
-        <button class="play-btn btn-cyan" id="bj-hit">Hit</button>
-        <button class="play-btn btn-dark" id="bj-stand">Stand</button>
-      </div>
-      <div class="action-row">
-        <button class="play-btn btn-dark" data-nav="lobby">لابی</button>
+      <div class="btn-row">
+        <button class="act" data-bet="10">شرط ۱۰</button>
+        <button class="act" data-bet="25">شرط ۲۵</button>
+        <button class="act" id="bj-hit">Hit</button>
+        <button class="act sec" id="bj-stand">Stand</button>
+        <button class="act sec" data-go="lobby">لابی</button>
       </div>
     </div>
 
     <div class="view" id="view-shop">
-      <div class="hero-banner">
-        <div class="hero-title">فروشگاه کوین M</div>
-        <div class="hero-sub">شارژ حساب از طریق Stars یا TON</div>
-      </div>
-      <div class="shop-item">
-        <span class="shop-item-left"><img src="m-coin.png?v=2" alt="M" /> بسته ۱۰۰</span>
-        <div class="action-row" style="margin-top:0;">
-          <button class="play-btn btn-gold" id="buy-s100">Stars</button>
-          <button class="play-btn btn-cyan" id="buy-t100">TON</button>
+      <div class="pack">
+        <span>بسته ۱۰۰ کوین M</span>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="act" id="s100">Stars</button>
+          <button class="act" id="t100">TON</button>
         </div>
       </div>
-      <div class="shop-item">
-        <span class="shop-item-left"><img src="m-coin.png?v=2" alt="M" /> بسته ۵۰۰</span>
-        <div class="action-row" style="margin-top:0;">
-          <button class="play-btn btn-gold" id="buy-s500">Stars</button>
-          <button class="play-btn btn-cyan" id="buy-t500">TON</button>
+      <div class="pack">
+        <span>بسته ۵۰۰ کوین M</span>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="act" id="s500">Stars</button>
+          <button class="act" id="t500">TON</button>
         </div>
       </div>
-      <div class="hint" id="shop-hint"></div>
-      <div class="action-row">
-        <button class="play-btn btn-dark" data-nav="lobby">لابی</button>
-      </div>
+      <div class="note" id="shop-note"></div>
+      <div class="btn-row"><button class="act sec" data-go="lobby">لابی</button></div>
     </div>
 
     <div class="view" id="view-tk">
-      <div class="hero-banner">
-        <div class="hero-title">اتصال Tonkeeper و Stars</div>
-        <div class="hero-sub">تراکنش شفاف از طریق کیف‌پول و ربات تلگرام</div>
+      <div class="btn-row">
+        <button class="act" id="tk-btn">اتصال Tonkeeper</button>
+        <button class="act" id="st-btn">پرداخت با Stars</button>
+        <button class="act sec" data-go="lobby">لابی</button>
       </div>
-      <div class="game-cards">
-        <button class="play-btn btn-gold" id="tk-connect">اتصال کیف‌پول Tonkeeper</button>
-        <button class="play-btn btn-cyan" id="stars-direct">پرداخت با Telegram Stars</button>
-      </div>
-      <div class="hint" id="tk-hint"></div>
-      <div class="action-row">
-        <button class="play-btn btn-dark" data-nav="lobby">لابی</button>
-      </div>
+      <div class="note" id="tk-note"></div>
     </div>
   </div>
   <script>
@@ -220,228 +198,133 @@
 
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const uid = u && u.id ? String(u.id) : "guest";
-    const uname = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + uid)) : "بازیکن مهمان";
+    const uname = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + uid)) : "ساواش";
     document.getElementById("player-name").textContent = uname;
+    document.getElementById("av-letter").textContent = uname.trim().slice(0, 1).toUpperCase() || "M";
 
-    const coinKey = "m_coin_balance_" + uid;
-    function readCoins() {
-      try {
-        const n = Number(localStorage.getItem(coinKey) || "0");
-        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-      } catch (e) { return 0; }
+    const key = "m_coin_balance_" + uid;
+    function getBal() {
+      try { const n = Number(localStorage.getItem(key) || "0"); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+      catch (e) { return 0; }
     }
-    function writeCoins(val) {
-      const clean = Math.max(0, Math.floor(Number(val) || 0));
-      try { localStorage.setItem(coinKey, String(clean)); } catch (e) {}
-      document.getElementById("coin-val").textContent = String(clean);
+    function setBal(v) {
+      const c = Math.max(0, Math.floor(Number(v) || 0));
+      try { localStorage.setItem(key, String(c)); } catch (e) {}
+      document.getElementById("coin-val").textContent = String(c);
     }
-    function addCoins(amount) {
-      const n = Math.floor(Number(amount) || 0);
-      if (n > 0) writeCoins(readCoins() + n);
-    }
-    window.addCoins = addCoins;
-    writeCoins(readCoins());
+    function addBal(a) { const n = Math.floor(Number(a) || 0); if (n > 0) setBal(getBal() + n); }
+    window.addBal = addBal;
+    setBal(getBal());
 
-    const startRaw = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("coins") || "";
-    const coinMatch = String(startRaw).match(/^(?:coin_|m_|mti_|buy_)?(\d+)$/);
-    if (coinMatch) addCoins(Number(coinMatch[1]));
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("coins") || "";
+    const m = String(sp).match(/^(?:coin_|m_|mti_|buy_)?(\d+)$/);
+    if (m) addBal(Number(m[1]));
 
-    function navTo(viewId) {
+    function go(id) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      const el = document.getElementById("view-" + viewId);
+      const el = document.getElementById("view-" + id);
       if (el) el.classList.add("active");
     }
+    document.getElementById("go-dooz").onclick = () => go("dooz");
+    document.getElementById("go-bj").onclick = () => go("bj");
+    document.getElementById("go-shop").onclick = () => go("shop");
+    document.getElementById("go-tk").onclick = () => go("tk");
+    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.getAttribute("data-go")));
 
-    document.getElementById("open-dooz").onclick = () => navTo("dooz");
-    document.getElementById("open-bj").onclick = () => navTo("bj");
-    document.getElementById("open-shop").onclick = () => navTo("shop");
-    document.getElementById("open-tk").onclick = () => navTo("tk");
-    document.querySelectorAll("[data-nav]").forEach(b => {
-      b.onclick = () => navTo(b.getAttribute("data-nav"));
-    });
+    function openTg(url) { if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank"); }
+    function openExt(url) { if (tg && tg.openLink) tg.openLink(url); else window.open(url, "_blank"); }
 
-    function openTg(url) {
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, "_blank");
-    }
-    function openExt(url) {
-      if (tg && tg.openLink) tg.openLink(url);
-      else window.open(url, "_blank");
-    }
+    document.getElementById("s100").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای Stars (۱۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=stars_100"); };
+    document.getElementById("t100").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای TON (۱۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=ton_100"); };
+    document.getElementById("s500").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای Stars (۵۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=stars_500"); };
+    document.getElementById("t500").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای TON (۵۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=ton_500"); };
 
-    document.getElementById("buy-s100").onclick = () => {
-      document.getElementById("shop-hint").textContent = "در حال انتقال به ربات برای خرید بسته ۱۰۰ با Stars...";
-      openTg("https://t.me/" + BOT_USERNAME + "?start=stars_100");
+    document.getElementById("tk-btn").onclick = () => {
+      openExt("https://app.tonkeeper.com/transfer/" + encodeURIComponent(TON_WALLET) + "?amount=100000000&text=" + encodeURIComponent("uid_" + uid));
+      document.getElementById("tk-note").textContent = "Tonkeeper باز شد.";
     };
-    document.getElementById("buy-t100").onclick = () => {
-      document.getElementById("shop-hint").textContent = "در حال انتقال به ربات برای خرید بسته ۱۰۰ با TON...";
-      openTg("https://t.me/" + BOT_USERNAME + "?start=ton_100");
-    };
-    document.getElementById("buy-s500").onclick = () => {
-      document.getElementById("shop-hint").textContent = "در حال انتقال به ربات برای خرید بسته ۵۰۰ با Stars...";
-      openTg("https://t.me/" + BOT_USERNAME + "?start=stars_500");
-    };
-    document.getElementById("buy-t500").onclick = () => {
-      document.getElementById("shop-hint").textContent = "در حال انتقال به ربات برای خرید بسته ۵۰۰ با TON...";
-      openTg("https://t.me/" + BOT_USERNAME + "?start=ton_500");
-    };
-
-    document.getElementById("tk-connect").onclick = () => {
-      const url = "https://app.tonkeeper.com/transfer/" + encodeURIComponent(TON_WALLET) + "?amount=100000000&text=" + encodeURIComponent("uid_" + uid);
-      openExt(url);
-      document.getElementById("tk-hint").textContent = "Tonkeeper باز شد؛ پس از تایید واریز، کوین در ربات ثبت می‌شود.";
-    };
-    document.getElementById("stars-direct").onclick = () => {
+    document.getElementById("st-btn").onclick = () => {
       openTg("https://t.me/" + BOT_USERNAME + "?start=stars_menu");
-      document.getElementById("tk-hint").textContent = "منوی Telegram Stars در ربات باز شد.";
+      document.getElementById("tk-note").textContent = "منوی Stars در ربات باز شد.";
     };
 
-    // --- منطق بازی دوز (X / O) با کارمزد ۱۰٪ برای حفظ استخر ---
-    const doozLines = [
-      [0,1,2],[3,4,5],[6,7,8],
-      [0,3,6],[1,4,7],[2,5,8],
-      [0,4,8],[2,4,6]
-    ];
-    const DOOZ_ENTRY = 10;
-    let dCells = Array(9).fill("");
-    let dTurn = "X";
-    let dOver = false;
-    let dEntryPaid = false;
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const ENTRY = 10;
+    let g = Array(9).fill(""), turn = "X", over = false, paid = false;
+    const board = document.getElementById("board"), dSt = document.getElementById("dooz-status");
 
-    const boardEl = document.getElementById("board");
-    const dStatusEl = document.getElementById("dooz-status");
-
-    function dWinner() {
-      for (const [a,b,c] of doozLines) {
-        if (dCells[a] && dCells[a] === dCells[b] && dCells[a] === dCells[c]) return dCells[a];
-      }
-      return dCells.every(Boolean) ? "DRAW" : "";
+    function winDooz() {
+      for (const [a,b,c] of lines) if (g[a] && g[a] === g[b] && g[a] === g[c]) return g[a];
+      return g.every(Boolean) ? "DRAW" : "";
     }
-
     function drawDooz() {
-      boardEl.innerHTML = "";
-      dCells.forEach((v, idx) => {
+      board.innerHTML = "";
+      g.forEach((v, i) => {
         const btn = document.createElement("button");
         btn.className = "cell" + (v ? " " + v.toLowerCase() : "");
         btn.textContent = v;
-        btn.onclick = () => playDooz(idx);
-        boardEl.appendChild(btn);
+        btn.onclick = () => {
+          if (over || g[i]) return;
+          if (!paid) {
+            const bal = getBal();
+            if (bal < ENTRY) { dSt.textContent = "به ۱۰ کوین نیاز دارید"; return; }
+            setBal(bal - ENTRY); paid = true;
+          }
+          g[i] = turn;
+          const w = winDooz();
+          if (w) {
+            over = true;
+            if (w === "X") { addBal(ENTRY + Math.floor(ENTRY * 0.9)); dSt.textContent = "X برد! (۱۰٪ کارمزد کسر شد)"; }
+            else if (w === "DRAW") { addBal(ENTRY); dSt.textContent = "مساوی؛ شرط برگشت"; }
+            else dSt.textContent = "O برد";
+          } else { turn = turn === "X" ? "O" : "X"; dSt.textContent = "نوبت " + turn; }
+          drawDooz();
+        };
+        board.appendChild(btn);
       });
     }
-
-    function playDooz(idx) {
-      if (dOver || dCells[idx]) return;
-      if (!dEntryPaid) {
-        const bal = readCoins();
-        if (bal < DOOZ_ENTRY) {
-          dStatusEl.textContent = "برای شروع میز دوز به ۱۰ کوین نیاز دارید";
-          return;
-        }
-        writeCoins(bal - DOOZ_ENTRY);
-        dEntryPaid = true;
-      }
-      dCells[idx] = dTurn;
-      const w = dWinner();
-      if (w) {
-        dOver = true;
-        if (w === "X") {
-          // بازگشت شرط + برد ۱:۱ با کسر ۱۰٪ کارمزد سیستم
-          addCoins(DOOZ_ENTRY + Math.floor(DOOZ_ENTRY * 0.9));
-          dStatusEl.textContent = "X برد! (۱۰٪ کارمزد استخر کسر شد)";
-        } else if (w === "DRAW") {
-          addCoins(DOOZ_ENTRY);
-          dStatusEl.textContent = "مساوی؛ شرط برگشت";
-        } else {
-          dStatusEl.textContent = "O برد؛ شرط در استخر ماند";
-        }
-        drawDooz();
-        return;
-      }
-      dTurn = dTurn === "X" ? "O" : "X";
-      dStatusEl.textContent = "نوبت " + dTurn;
-      drawDooz();
-    }
-
-    function resetDooz() {
-      dCells = Array(9).fill("");
-      dTurn = "X";
-      dOver = false;
-      dEntryPaid = false;
-      dStatusEl.textContent = "نوبت X (ورودی ۱۰ کوین)";
-      drawDooz();
-    }
-    document.getElementById("dooz-new").onclick = resetDooz;
+    function resetDooz() { g = Array(9).fill(""); turn = "X"; over = false; paid = false; dSt.textContent = "نوبت X • ورودی ۱۰ کوین"; drawDooz(); }
+    document.getElementById("dooz-reset").onclick = resetDooz;
     drawDooz();
 
-    // --- منطق بلک‌جک (21) ---
-    const ranks = [2,3,4,5,6,7,8,9,10,10,10,10,11];
-    let bjBet = 10, pHand = [], dHand = [], bjOver = false;
-
-    function scoreHand(cards) {
-      let sum = cards.reduce((a,b) => a + b, 0);
-      let aces = cards.filter(c => c === 11).length;
-      while (sum > 21 && aces > 0) { sum -= 10; aces -= 1; }
-      return sum;
+    const cards = [2,3,4,5,6,7,8,9,10,10,10,10,11];
+    let bet = 10, ph = [], dh = [], bjDone = false;
+    function sumHand(h) {
+      let s = h.reduce((a,b) => a + b, 0), a = h.filter(x => x === 11).length;
+      while (s > 21 && a > 0) { s -= 10; a -= 1; }
+      return s;
     }
-
     function drawBj() {
-      document.getElementById("bj-player").textContent = "شما (" + scoreHand(pHand) + "): " + (pHand.join(" + ") || "-");
-      document.getElementById("bj-dealer").textContent = bjOver
-        ? ("دیلر (" + scoreHand(dHand) + "): " + dHand.join(" + "))
-        : ("دیلر: " + (dHand[0] ? (dHand[0] + " + ?") : "-"));
+      document.getElementById("bj-player").textContent = "شما (" + sumHand(ph) + "): " + (ph.join(" + ") || "-");
+      document.getElementById("bj-dealer").textContent = bjDone ? ("دیلر (" + sumHand(dh) + "): " + dh.join(" + ")) : ("دیلر: " + (dh[0] ? dh[0] + " + ?" : "-"));
     }
-
-    function endBj() {
-      bjOver = true;
-      while (scoreHand(dHand) < 17) {
-        dHand.push(ranks[Math.floor(Math.random() * ranks.length)]);
-      }
-      const ps = scoreHand(pHand);
-      const ds = scoreHand(dHand);
-      const st = document.getElementById("bj-status");
-      if (ps > 21) {
-        st.textContent = "بست! (" + bjBet + " کوین در استخر ماند)";
-      } else if (ds > 21 || ps > ds) {
-        addCoins(bjBet * 2);
-        st.textContent = "بردید! +" + bjBet + " کوین سود";
-      } else if (ps === ds) {
-        addCoins(bjBet);
-        st.textContent = "مساوی؛ شرط برگشت";
-      } else {
-        st.textContent = "دیلر برد (" + bjBet + " کوین در استخر ماند)";
-      }
+    function finishBj() {
+      bjDone = true;
+      while (sumHand(dh) < 17) dh.push(cards[Math.floor(Math.random() * cards.length)]);
+      const ps = sumHand(ph), ds = sumHand(dh), el = document.getElementById("bj-status");
+      if (ps > 21) el.textContent = "بست! باختید";
+      else if (ds > 21 || ps > ds) { addBal(bet * 2); el.textContent = "بردید! +" + bet + " کوین"; }
+      else if (ps === ds) { addBal(bet); el.textContent = "مساوی"; }
+      else el.textContent = "دیلر برد";
       drawBj();
     }
-
-    function startBj(bet) {
-      const bal = readCoins();
-      if (bal < bet) {
-        document.getElementById("bj-status").textContent = "موجودی کوین کافی نیست";
-        return;
-      }
-      bjBet = bet;
-      writeCoins(bal - bet);
-      bjOver = false;
-      pHand = [ranks[Math.floor(Math.random() * ranks.length)], ranks[Math.floor(Math.random() * ranks.length)]];
-      dHand = [ranks[Math.floor(Math.random() * ranks.length)], ranks[Math.floor(Math.random() * ranks.length)]];
-      document.getElementById("bj-status").textContent = "شرط " + bet + " ثبت شد — Hit یا Stand";
+    document.querySelectorAll("[data-bet]").forEach(b => b.onclick = () => {
+      const amt = Number(b.getAttribute("data-bet")), bal = getBal();
+      if (bal < amt) { document.getElementById("bj-status").textContent = "موجودی کافی نیست"; return; }
+      bet = amt; setBal(bal - amt); bjDone = false;
+      ph = [cards[Math.floor(Math.random() * cards.length)], cards[Math.floor(Math.random() * cards.length)]];
+      dh = [cards[Math.floor(Math.random() * cards.length)], cards[Math.floor(Math.random() * cards.length)]];
+      document.getElementById("bj-status").textContent = "شرط " + amt + " ثبت شد";
       drawBj();
-      if (scoreHand(pHand) === 21) endBj();
-    }
-
-    document.querySelectorAll("[data-bet]").forEach(b => {
-      b.onclick = () => startBj(Number(b.getAttribute("data-bet")));
+      if (sumHand(ph) === 21) finishBj();
     });
     document.getElementById("bj-hit").onclick = () => {
-      if (bjOver || !pHand.length) return;
-      pHand.push(ranks[Math.floor(Math.random() * ranks.length)]);
+      if (bjDone || !ph.length) return;
+      ph.push(cards[Math.floor(Math.random() * cards.length)]);
       drawBj();
-      if (scoreHand(pHand) > 21) endBj();
+      if (sumHand(ph) > 21) finishBj();
     };
-    document.getElementById("bj-stand").onclick = () => {
-      if (bjOver || !pHand.length) return;
-      endBj();
-    };
+    document.getElementById("bj-stand").onclick = () => { if (!bjDone && ph.length) finishBj(); };
   </script>
 </body>
 </html>
