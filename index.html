@@ -3,136 +3,101 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIP باشگاه ویژه</title>
+  <title>باشگاه کازینو | دوز و بلک‌جک</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body {
       margin: 0; min-height: 100vh; color: #f8fafc;
-      background: radial-gradient(circle at top, #17233b 0%, #070b14 75%);
+      background: radial-gradient(circle at top, #17243d 0%, #070b14 75%);
       display: flex; justify-content: center; padding: 12px;
     }
-    .shell {
-      width: 100%; max-width: 420px;
-      background: linear-gradient(180deg, #101829 0%, #080d17 100%);
+    .wrap {
+      width: 100%; max-width: 430px;
+      background: linear-gradient(180deg, #10192b 0%, #080d18 100%);
       border: 1.5px solid rgba(251, 191, 36, 0.55);
       border-radius: 26px; padding: 14px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75), 0 0 24px rgba(251,191,36,0.14);
+      box-shadow: 0 20px 55px rgba(0,0,0,0.75);
     }
-    .top-bar {
+    .top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px;
+      background: rgba(13, 21, 38, 0.75); border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 999px; padding: 6px 12px; margin-bottom: 12px;
     }
-    .coin-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: #0d1526; border: 1.5px solid #fbbf24; border-radius: 999px;
-      padding: 5px 12px 5px 6px; font-weight: bold; font-size: 15px; color: #fef08a;
+    .coin-box {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-weight: bold; font-size: 15px; color: #fef08a;
     }
-    .coin-pill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
-    .user-box {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-weight: bold; font-size: 14px; color: #f1f5f9;
-    }
-    .av-dot {
+    .coin-box img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+    .user-box { display: inline-flex; align-items: center; gap: 7px; font-weight: bold; font-size: 14px; }
+    .av {
       width: 30px; height: 30px; border-radius: 50%;
       background: linear-gradient(135deg, #fbbf24, #06b6d4);
       color: #070b14; display: grid; place-items: center; font-weight: bold;
     }
-    .vip-banner {
-      background: linear-gradient(145deg, rgba(245,158,11,0.22), rgba(6,182,212,0.14));
-      border: 2px solid #fbbf24; border-radius: 20px;
-      padding: 14px; text-align: center; margin-bottom: 14px;
-      box-shadow: 0 0 20px rgba(251,191,36,0.22);
+    .vip-pic {
+      width: 100%; max-height: 150px; object-fit: cover;
+      border-radius: 18px; border: 1.5px solid #fbbf24;
+      display: block; margin-bottom: 12px; cursor: pointer;
     }
-    .crown { font-size: 22px; line-height: 1; margin-bottom: 4px; }
-    .vip-code { font-size: 24px; font-weight: 900; color: #fef08a; letter-spacing: 1px; }
-    .vip-sub { font-size: 13px; font-weight: bold; color: #f8fafc; margin-top: 2px; }
+    .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .card-pic {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+      border-radius: 18px; border: 1.5px solid rgba(251, 191, 36, 0.55);
+      display: block; cursor: pointer;
+    }
     .view { display: none; }
     .view.active { display: block; }
-    .cards-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
-    .tile {
-      background: linear-gradient(160deg, #152036 0%, #0b111e 100%);
-      border: 1.5px solid rgba(251, 191, 36, 0.5); border-radius: 20px;
-      padding: 12px; text-align: center; cursor: pointer;
-      box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.08);
-    }
-    .tile-art {
-      height: 82px; border-radius: 14px; margin-bottom: 8px;
-      display: grid; place-items: center; font-weight: 900;
-      background: #080d17; border: 1px solid rgba(251,191,36,0.25);
-    }
-    .xo-art { font-size: 26px; color: #38bdf8; letter-spacing: 4px; text-shadow: 0 0 10px rgba(56,189,248,0.6); }
-    .bj-art { background: radial-gradient(circle, #14532d 0%, #052e16 100%); color: #fef08a; font-size: 22px; }
-    .sh-art { color: #fbbf24; font-size: 22px; }
-    .tk-art { color: #22d3ee; font-size: 20px; }
-    .tile-title { font-size: 14px; font-weight: bold; color: #fff; }
-    .tile-en { font-size: 11px; color: #94a3b8; margin-top: 2px; }
     .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0; }
     .cell {
-      aspect-ratio: 1/1; background: #090e1a; border: 1.5px solid rgba(251,191,36,0.4);
-      border-radius: 14px; font-size: 30px; font-weight: bold; color: #fff; cursor: pointer;
+      aspect-ratio: 1 / 1; background: #090f1d;
+      border: 1.5px solid rgba(251, 191, 36, 0.4); border-radius: 14px;
+      font-size: 32px; font-weight: bold; color: #fff; cursor: pointer;
     }
     .cell.x { color: #38bdf8; }
     .cell.o { color: #fbbf24; }
     .felt {
-      background: radial-gradient(circle, #134e3a 0%, #071b14 100%);
-      border: 1.5px solid #fbbf24; border-radius: 18px; padding: 12px; margin: 10px 0; text-align: center;
+      background: radial-gradient(circle at top, #134e3a 0%, #061c14 100%);
+      border: 1.5px solid #fbbf24; border-radius: 18px;
+      padding: 14px; margin: 12px 0; text-align: center;
     }
-    .status { text-align: center; font-size: 13px; font-weight: bold; color: #fde68a; min-height: 20px; margin: 6px 0; }
-    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
-    .act {
-      border: none; border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: bold; cursor: pointer;
+    .status { text-align: center; font-size: 14px; font-weight: bold; color: #fde68a; min-height: 22px; margin: 6px 0; }
+    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px;
+      font-size: 12px; font-weight: bold; cursor: pointer;
       background: linear-gradient(135deg, #fde047, #d97706); color: #070b14;
     }
-    .act.sec { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+    .btn.alt { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
     .pack {
-      background: #0b111e; border: 1px solid rgba(251,191,36,0.35); border-radius: 14px;
-      padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+      background: #0b1222; border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px; padding: 11px 13px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .note { text-align: center; font-size: 11px; color: #94a3b8; min-height: 16px; margin-top: 8px; }
+    .note { text-align: center; font-size: 12px; color: #94a3b8; min-height: 18px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <div class="top-bar">
-      <div class="coin-pill">
-        <img src="m-coin.png?v=3" alt="M" />
+  <div class="wrap">
+    <div class="top">
+      <div class="coin-box">
+        <img src="m-coin.png?v=4" alt="M" />
         <span id="coin-val">0</span>
       </div>
       <div class="user-box">
         <span id="player-name">ساواش</span>
-        <span class="av-dot" id="av-letter">S</span>
+        <span class="av" id="av">S</span>
       </div>
     </div>
 
-    <div class="vip-banner">
-      <div class="crown">👑</div>
-      <div class="vip-code">VIP</div>
-      <div class="vip-sub">باشگاه ویژه</div>
-    </div>
+    <img src="vip_banner.png" alt="VIP" class="vip-pic" id="go-vip" />
 
     <div class="view active" id="view-lobby">
-      <div class="cards-2x2">
-        <div class="tile" id="go-dooz">
-          <div class="tile-art xo-art">X O X</div>
-          <div class="tile-title">بازی دوز</div>
-          <div class="tile-en">Tic-Tac-Toe</div>
-        </div>
-        <div class="tile" id="go-bj">
-          <div class="tile-art bj-art">21 ♦</div>
-          <div class="tile-title">بلک جک</div>
-          <div class="tile-en">Blackjack</div>
-        </div>
-        <div class="tile" id="go-shop">
-          <div class="tile-art sh-art">🪙 M</div>
-          <div class="tile-title">فروشگاه سکه</div>
-          <div class="tile-en">Shop</div>
-        </div>
-        <div class="tile" id="go-tk">
-          <div class="tile-art tk-art">💎 ★</div>
-          <div class="tile-title">کیف پول و ستاره</div>
-          <div class="tile-en">اتصال و پرداخت</div>
-        </div>
+      <div class="grid4">
+        <img src="game_dooz.png" alt="بازی دوز" class="card-pic" id="go-dooz" />
+        <img src="game_blackjack.png" alt="بلک جک" class="card-pic" id="go-bj" />
+        <img src="game_shop.png" alt="فروشگاه سکه" class="card-pic" id="go-shop" />
+        <img src="game_wallet.png" alt="کیف پول و ستاره" class="card-pic" id="go-wallet" />
       </div>
       <div class="note" id="lobby-note"></div>
     </div>
@@ -140,9 +105,9 @@
     <div class="view" id="view-dooz">
       <div class="status" id="dooz-status">نوبت X • ورودی ۱۰ کوین</div>
       <div class="board" id="board"></div>
-      <div class="btn-row">
-        <button class="act" id="dooz-reset">دست جدید</button>
-        <button class="act sec" data-go="lobby">لابی</button>
+      <div class="row">
+        <button class="btn" id="dooz-reset">دست جدید</button>
+        <button class="btn alt" data-go="lobby">بازگشت به لابی</button>
       </div>
     </div>
 
@@ -150,43 +115,47 @@
       <div class="felt">
         <div class="status" id="bj-dealer">دیلر: ?</div>
         <div class="status" id="bj-player">شما: ?</div>
-        <div class="status" id="bj-status">شرط را انتخاب کنید</div>
+        <div class="status" id="bj-status">مبلغ شرط را انتخاب کنید</div>
       </div>
-      <div class="btn-row">
-        <button class="act" data-bet="10">شرط ۱۰</button>
-        <button class="act" data-bet="25">شرط ۲۵</button>
-        <button class="act" id="bj-hit">Hit</button>
-        <button class="act sec" id="bj-stand">Stand</button>
-        <button class="act sec" data-go="lobby">لابی</button>
+      <div class="row">
+        <button class="btn" data-bet="10">شرط ۱۰</button>
+        <button class="btn" data-bet="25">شرط ۲۵</button>
+        <button class="btn" id="bj-hit">Hit</button>
+        <button class="btn alt" id="bj-stand">Stand</button>
+        <button class="btn alt" data-go="lobby">لابی</button>
       </div>
     </div>
 
     <div class="view" id="view-shop">
       <div class="pack">
         <span>بسته ۱۰۰ کوین M</span>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="act" id="s100">Stars</button>
-          <button class="act" id="t100">TON</button>
+        <div class="row" style="margin-top:0;">
+          <button class="btn" id="s100">Stars</button>
+          <button class="btn" id="t100">TON</button>
         </div>
       </div>
       <div class="pack">
         <span>بسته ۵۰۰ کوین M</span>
-        <div class="btn-row" style="margin-top:0;">
-          <button class="act" id="s500">Stars</button>
-          <button class="act" id="t500">TON</button>
+        <div class="row" style="margin-top:0;">
+          <button class="btn" id="s500">Stars</button>
+          <button class="btn" id="t500">TON</button>
         </div>
       </div>
       <div class="note" id="shop-note"></div>
-      <div class="btn-row"><button class="act sec" data-go="lobby">لابی</button></div>
+      <div class="row"><button class="btn alt" data-go="lobby">بازگشت به لابی</button></div>
     </div>
 
-    <div class="view" id="view-tk">
-      <div class="btn-row">
-        <button class="act" id="tk-btn">اتصال Tonkeeper</button>
-        <button class="act" id="st-btn">پرداخت با Stars</button>
-        <button class="act sec" data-go="lobby">لابی</button>
+    <div class="view" id="view-wallet">
+      <div class="felt">
+        <div class="status">اتصال Tonkeeper و پرداخت Stars</div>
+        <div class="note" style="color:#cbd5e1;">پس از پرداخت در ربات یا کیف‌پول، کوین به حساب اضافه می‌شود.</div>
       </div>
-      <div class="note" id="tk-note"></div>
+      <div class="row">
+        <button class="btn" id="tk-open">اتصال Tonkeeper</button>
+        <button class="btn" id="stars-open">پرداخت با Stars</button>
+        <button class="btn alt" data-go="lobby">لابی</button>
+      </div>
+      <div class="note" id="wallet-note"></div>
     </div>
   </div>
   <script>
@@ -200,7 +169,7 @@
     const uid = u && u.id ? String(u.id) : "guest";
     const uname = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + uid)) : "ساواش";
     document.getElementById("player-name").textContent = uname;
-    document.getElementById("av-letter").textContent = uname.trim().slice(0, 1).toUpperCase() || "M";
+    document.getElementById("av").textContent = uname.trim().slice(0, 1).toUpperCase() || "M";
 
     const key = "m_coin_balance_" + uid;
     function getBal() {
@@ -228,7 +197,8 @@
     document.getElementById("go-dooz").onclick = () => go("dooz");
     document.getElementById("go-bj").onclick = () => go("bj");
     document.getElementById("go-shop").onclick = () => go("shop");
-    document.getElementById("go-tk").onclick = () => go("tk");
+    document.getElementById("go-wallet").onclick = () => go("wallet");
+    document.getElementById("go-vip").onclick = () => go("wallet");
     document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.getAttribute("data-go")));
 
     function openTg(url) { if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank"); }
@@ -239,13 +209,13 @@
     document.getElementById("s500").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای Stars (۵۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=stars_500"); };
     document.getElementById("t500").onclick = () => { document.getElementById("shop-note").textContent = "انتقال به ربات برای TON (۵۰۰)..."; openTg("https://t.me/" + BOT_USERNAME + "?start=ton_500"); };
 
-    document.getElementById("tk-btn").onclick = () => {
+    document.getElementById("tk-open").onclick = () => {
       openExt("https://app.tonkeeper.com/transfer/" + encodeURIComponent(TON_WALLET) + "?amount=100000000&text=" + encodeURIComponent("uid_" + uid));
-      document.getElementById("tk-note").textContent = "Tonkeeper باز شد.";
+      document.getElementById("wallet-note").textContent = "Tonkeeper باز شد.";
     };
-    document.getElementById("st-btn").onclick = () => {
+    document.getElementById("stars-open").onclick = () => {
       openTg("https://t.me/" + BOT_USERNAME + "?start=stars_menu");
-      document.getElementById("tk-note").textContent = "منوی Stars در ربات باز شد.";
+      document.getElementById("wallet-note").textContent = "منوی Stars در ربات باز شد.";
     };
 
     const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
