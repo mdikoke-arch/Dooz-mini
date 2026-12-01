@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دوز | Dooz</title>
+  <title>دوز | MTI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
@@ -13,7 +13,6 @@
       background: #0f172a;
       color: #f8fafc;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -29,12 +28,22 @@
       box-shadow: 0 12px 30px rgba(0,0,0,.35);
     }
     h1 { margin: 0 0 8px; font-size: 22px; }
-    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 16px; }
+    .sub { font-size: 13px; color: #94a3b8; margin-bottom: 12px; }
+    .mti-box {
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
     .board {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
     .cell {
       aspect-ratio: 1 / 1;
@@ -48,26 +57,16 @@
     }
     .cell.x { color: #38bdf8; }
     .cell.o { color: #fbbf24; }
-    .status { margin: 10px 0 14px; font-size: 15px; font-weight: bold; min-height: 22px; }
-    .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .status { margin: 8px 0 14px; font-size: 15px; font-weight: bold; min-height: 22px; }
     button.action {
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 10px 18px;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
       background: #2563eb;
       color: #fff;
-    }
-    button.secondary { background: #334155; color: #e2e8f0; }
-    .invite-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #334155;
-      font-size: 12px;
-      color: #cbd5e1;
-      word-break: break-all;
     }
   </style>
 </head>
@@ -75,14 +74,10 @@
   <div class="card">
     <h1>بازی دوز</h1>
     <div class="sub" id="player-info">در حال بارگذاری...</div>
+    <div class="mti-box" id="mti-balance">موجودی کوین MTI: 0</div>
     <div class="status" id="status">نوبت بازیکن X</div>
     <div class="board" id="board"></div>
-    <div class="btns">
-      <button class="action" id="btn-reset">شروع مجدد</button>
-      <button class="action secondary" id="btn-mode">حالت: ۲ نفره</button>
-      <button class="action secondary" id="btn-invite">دعوت دوست</button>
-    </div>
-    <div class="invite-box" id="invite-box"></div>
+    <button class="action" id="btn-reset">شروع مجدد</button>
   </div>
 
   <script>
@@ -92,7 +87,41 @@
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const playerName = u ? ([u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || ("کاربر " + u.id)) : "بازیکن مهمان";
     const playerId = u && u.id ? String(u.id) : "guest";
+    const mtiKey = "mti_coins_" + playerId;
+
     document.getElementById("player-info").textContent = "بازیکن: " + playerName;
+
+    function getMti() {
+      try {
+        const v = Number(localStorage.getItem(mtiKey) || "0");
+        return Number.isFinite(v) && v >= 0 ? v : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function setMti(val) {
+      const cleanVal = Math.max(0, Math.floor(Number(val) || 0));
+      try { localStorage.setItem(mtiKey, String(cleanVal)); } catch (e) {}
+      document.getElementById("mti-balance").textContent = "موجودی کوین MTI: " + cleanVal;
+    }
+
+    function addMtiCoin(amount) {
+      const addVal = Math.floor(Number(amount) || 0);
+      if (addVal > 0) {
+        setMti(getMti() + addVal);
+      }
+    }
+    window.addMtiCoin = addMtiCoin;
+
+    setMti(getMti());
+
+    // اگر مقدار خرید/شارژ از طریق start_param یا query (?mti=100) ارسال شده باشد
+    const rawParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search || "").get("mti") || "";
+    const matchMti = String(rawParam).match(/^(?:mti_|buy_)?(\d+)$/);
+    if (matchMti) {
+      addMtiCoin(Number(matchMti[1]));
+    }
 
     const wins = [
       [0,1,2],[3,4,5],[6,7,8],
@@ -103,17 +132,9 @@
     let grid = Array(9).fill("");
     let turn = "X";
     let over = false;
-    let vsBot = false;
 
     const boardEl = document.getElementById("board");
     const statusEl = document.getElementById("status");
-    const modeBtn = document.getElementById("btn-mode");
-    const inviteBox = document.getElementById("invite-box");
-
-    function inviteUrl() {
-      return "https://t.me/Gramegame_bot/lobby?startapp=dooz_" + encodeURIComponent(playerId);
-    }
-    inviteBox.textContent = "لینک دعوت: " + inviteUrl();
 
     function checkWinner() {
       for (const [a,b,c] of wins) {
@@ -133,23 +154,6 @@
       });
     }
 
-    function botMove() {
-      if (over || !vsBot || turn !== "O") return;
-      const empty = grid.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
-      if (!empty.length) return;
-      const pick = empty[Math.floor(Math.random() * empty.length)];
-      grid[pick] = "O";
-      const res = checkWinner();
-      if (res) {
-        over = true;
-        statusEl.textContent = res === "DRAW" ? "بازی مساوی شد!" : ("برنده: " + res);
-      } else {
-        turn = "X";
-        statusEl.textContent = "نوبت بازیکن X";
-      }
-      render();
-    }
-
     function play(idx) {
       if (over || grid[idx]) return;
       grid[idx] = turn;
@@ -163,7 +167,6 @@
       turn = turn === "X" ? "O" : "X";
       statusEl.textContent = "نوبت بازیکن " + turn;
       render();
-      if (vsBot && turn === "O") setTimeout(botMove, 260);
     }
 
     function resetGame() {
@@ -175,21 +178,6 @@
     }
 
     document.getElementById("btn-reset").onclick = resetGame;
-    modeBtn.onclick = () => {
-      vsBot = !vsBot;
-      modeBtn.textContent = vsBot ? "حالت: تک‌نفره (ربات)" : "حالت: ۲ نفره";
-      resetGame();
-    };
-    document.getElementById("btn-invite").onclick = () => {
-      const link = inviteUrl();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
-      const shareUrl = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("بیا با هم دوز بازی کنیم!");
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, "_blank");
-    };
-
     render();
   </script>
 </body>
