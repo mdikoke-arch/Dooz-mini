@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VeloFarm 3D — Weekly Harvest Cup</title>
+  <title>VeloValley — Pixel Harvest Cup</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- TOP HEADER -->
-    <header class="farm-header">
+    <!-- PIXEL WOOD HEADER -->
+    <header class="pixel-header">
       <div class="brand">
-        <div class="brand-logo">🌾</div>
+        <div class="brand-logo">🌻</div>
         <div class="brand-info">
-          <span class="brand-name">VeloFarm 3D</span>
+          <span class="brand-name">VeloValley</span>
           <span class="brand-tag" id="seasonBadge">SEASON 1</span>
         </div>
       </div>
@@ -29,7 +29,7 @@
       </div>
     </header>
 
-    <!-- TAB 1: 3D PANNABLE FARM VIEW -->
+    <!-- TAB 1: STARDEW PIXEL FARM VIEW -->
     <main id="farmView" class="view active">
       <section class="prize-banner">
         <button id="adminEditGiftBtn" class="admin-pencil-btn hidden" onclick="openAdminGiftModal()">✏️</button>
@@ -50,24 +50,24 @@
         </div>
       </section>
 
-      <!-- LARGE 3D ISOMETRIC MAP -->
+      <!-- PANNABLE PIXEL VALLEY MAP -->
       <div class="map-viewport" id="mapViewport">
         <canvas id="farmCanvas"></canvas>
         <div class="map-hud-top">
           <span class="hud-chip">🌱 <strong id="hudSeedName">Golden Wheat</strong></span>
           <span class="hud-chip" onclick="waterAllPlots()">💧 <strong id="hudWaterPct">100%</strong></span>
         </div>
-        <button class="recenter-btn" onclick="recenterCamera()" title="Center Map">🎯</button>
-        <div class="drag-hint">👆 Drag 3D map to explore Barn, Mill & VIP plots</div>
+        <button class="recenter-btn" onclick="recenterCamera()" title="Center Valley">🎯</button>
+        <div class="drag-hint">👆 Drag map to explore Pixel Valley & VIP plots</div>
       </div>
 
-      <!-- 3D TACTILE CONTROLS -->
+      <!-- RETRO PIXEL ACTION BUTTONS -->
       <div class="farm-controls">
         <button class="harvest-cta" onclick="harvestAllReady()">
           🌾 HARVEST ALL (<span id="readyHarvestCount">0</span> READY)
         </button>
         <div class="sub-actions">
-          <button class="water-btn" onclick="waterAllPlots()">💧 Water All</button>
+          <button class="water-btn" onclick="waterAllPlots()">💧 Water Crops</button>
           <button class="upgrade-btn" onclick="switchTab('upgrades')">⚡ Upgrade Farm</button>
         </div>
       </div>
@@ -76,11 +76,11 @@
     <!-- TAB 2: FARM UPGRADES (RESETS WEEKLY) -->
     <section id="upgradesView" class="view hidden">
       <div class="section-title">
-        <h2>3D Farm Upgrades</h2>
+        <h2>Valley Upgrades</h2>
         <span class="reset-tag">🔄 Resets Weekly</span>
       </div>
       <div class="info-note">
-        🚜 Upgrade seeds, fertilizer, and expand your 3D land plots to reach #1. All plots and upgrades reset when a new weekly NFT prize starts!
+        🚜 Upgrade seeds, fertilizer, and unlock new pixel plots to climb #1. All plots and upgrades reset when a new weekly NFT prize begins!
       </div>
       <div class="upgrades-list" id="upgradesList"></div>
     </section>
@@ -88,7 +88,7 @@
     <!-- TAB 3: WEEKLY LEADERBOARD -->
     <section id="ranksView" class="view hidden">
       <div class="section-title">
-        <h2>Harvest Leaderboard</h2>
+        <h2>Valley Leaderboard</h2>
         <span id="prizeStatusBadge" class="status-locked">🔒 LOCKED</span>
       </div>
       <div class="info-note">
@@ -102,7 +102,7 @@
       <div class="wallet-hero">
         <span class="w-label">YOUR DIAMOND BALANCE</span>
         <div class="w-balance">💎 <span id="walletBigBalance">0.00</span></div>
-        <p>Unlock VIP 3D Farm Plots & Rare Seeds to win the Weekly NFT Gift.</p>
+        <p>Unlock VIP Pixel Plots & Rare Seeds to win the Weekly NFT Gift.</p>
       </div>
       <div class="section-title"><h2>Diamond Packs</h2><span>Instant Top-Up</span></div>
       <div class="pack-grid">
@@ -125,7 +125,7 @@
           <div class="pack-tag gold-tag">👑 #1 FARMER • +30% BONUS</div>
           <div>
             <div class="pack-top">💎 50 <span class="bonus-pill">+15 FREE</span></div>
-            <div class="pack-sub">65 Diamonds • Unlock Full Map</div>
+            <div class="pack-sub">65 Diamonds • Unlock Full Valley</div>
           </div>
           <div class="pack-price">1.8 TON / 220 ⭐</div>
         </div>
@@ -189,12 +189,12 @@
 
     <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="nav-item active" id="nav-farm" onclick="switchTab('farm')"><span class="nav-icon">🌾</span><span>Farm</span></button>
+      <button class="nav-item active" id="nav-farm" onclick="switchTab('farm')"><span class="nav-icon">🌾</span><span>Valley</span></button>
       <button class="nav-item" id="nav-upgrades" onclick="switchTab('upgrades')"><span class="nav-icon">⚡</span><span>Upgrades</span></button>
       <button class="nav-item" id="nav-ranks" onclick="switchTab('ranks')"><span class="nav-icon">🏆</span><span>Ranks</span></button>
       <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">💎</span><span>Shop</span></button>
     </nav>
   </div>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
