@@ -28,16 +28,86 @@ body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; o
 .trophy-pill, .wallet-pill { display: flex; align-items: center; gap: 5px; background: rgba(15, 23, 42, 0.72); border: 1px solid var(--glass-border); padding: 6px 9px; border-radius: 13px; font-weight: 700; font-size: 12px; cursor: pointer; }
 .plus-badge { width: 17px; height: 17px; border-radius: 6px; background: var(--accent-blue); color: #090d16; display: grid; place-items: center; font-weight: 800; }
 
-/* Weekly Gift Banner */
-.gift-banner { background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(99, 102, 241, 0.24)); border: 1px solid rgba(251, 191, 36, 0.35); backdrop-filter: blur(20px); border-radius: 22px; padding: 16px; margin-bottom: 20px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3); }
-.gift-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.live-pill { font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 99px; background: rgba(251, 191, 36, 0.2); color: var(--accent-gold); }
-.timer-pill { font-size: 11px; font-weight: 700; color: #e2e8f0; background: rgba(0, 0, 0, 0.3); padding: 4px 9px; border-radius: 10px; }
-.gift-main { display: flex; align-items: center; gap: 14px; }
-.gift-icon-wrap { width: 62px; height: 62px; border-radius: 18px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); display: grid; place-items: center; font-size: 28px; flex-shrink: 0; }
-.gift-label { font-size: 10px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.5px; }
-.gift-info h2 { font-size: 18px; font-weight: 800; margin: 2px 0 4px; }
-.gift-info p { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+/* GIFT SHOWCASE + COUNTDOWN BELOW */
+.gift-showcase-card {
+  position: relative;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.14), rgba(30, 41, 59, 0.65) 55%, rgba(99, 102, 241, 0.2));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  backdrop-filter: blur(22px);
+  border-radius: 24px;
+  padding: 18px 16px 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+.showcase-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--accent-gold);
+  margin-bottom: 12px;
+}
+.gift-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 25px rgba(251, 191, 36, 0.18);
+}
+.gift-aura {
+  position: absolute;
+  inset: -6px;
+  border-radius: 30px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.32), transparent 70%);
+  z-index: 0;
+}
+.gift-visual {
+  position: relative;
+  z-index: 1;
+  font-size: 52px;
+  animation: floatGift 3s ease-in-out infinite;
+}
+@keyframes floatGift {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.gift-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.gift-subtitle { font-size: 12px; color: #cbd5e1; margin-bottom: 14px; }
+
+/* Timer Boxes Right Below Gift */
+.countdown-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background: rgba(9, 13, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+.time-unit {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  padding: 6px 4px;
+}
+.time-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+.time-val.sec-highlight { color: var(--accent-gold); }
+.time-lbl { font-size: 9px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+.time-sep { font-weight: 800; color: var(--text-muted); font-size: 14px; }
 
 /* Section & Cards */
 .section-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; padding: 0 2px; }
@@ -55,7 +125,7 @@ body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; o
 .game-details p { font-size: 12px; color: var(--text-muted); }
 .arrow-btn { width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; color: var(--accent-blue); font-weight: 700; }
 
-/* Leaderboard */
+/* Leaderboard & Wallet */
 .prize-note { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.28); padding: 12px; border-radius: 16px; font-size: 12px; color: #fde68a; margin-bottom: 14px; line-height: 1.4; }
 .leaderboard-list { display: flex; flex-direction: column; gap: 8px; }
 .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; }
@@ -64,10 +134,8 @@ body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; o
 .rank-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
 .rank-num { width: 24px; text-align: center; color: var(--text-muted); }
 .rank-score { font-weight: 800; font-size: 13px; color: var(--accent-gold); }
-
-/* Wallet */
 .wallet-hero { text-align: center; padding: 22px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 22px; margin-bottom: 20px; }
-.w-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.6px; }
+.w-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .w-balance { font-size: 32px; font-weight: 800; margin: 6px 0; }
 .wallet-hero p { font-size: 12px; color: var(--text-muted); }
 .pack-grid { display: flex; flex-direction: column; gap: 10px; }
@@ -80,16 +148,17 @@ body { background: var(--bg-dark); color: var(--text-main); min-height: 100vh; o
 
 /* Modals & Board */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.76); backdrop-filter: blur(8px); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
-.glass-modal { width: 100%; max-width: 440px; background: rgba(20, 28, 45, 0.92); border: 1px solid var(--glass-highlight); border-radius: 24px; padding: 20px; }
+.glass-modal { width: 100%; max-width: 440px; background: rgba(20, 28, 45, 0.94); border: 1px solid var(--glass-highlight); border-radius: 24px; padding: 20px; }
 .glass-modal.center { align-self: center; text-align: center; }
 .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .close-btn { background: rgba(255, 255, 255, 0.08); border: none; color: #fff; width: 30px; height: 30px; border-radius: 10px; cursor: pointer; }
 .modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
 .stake-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
 .stake-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px 6px; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.stake-btn * { pointer-events: none; }
 .stake-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent-blue); }
 .stake-val { font-weight: 800; font-size: 14px; }
-.stake-label { font-size: 10px; color: var(--text-muted); }
+.stake-label { font-size: 10px; color: var(--text-muted); white-space: nowrap; }
 .pay-methods { display: flex; flex-direction: column; gap: 10px; }
 .pay-method-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 14px; cursor: pointer; }
 .primary-cta { width: 100%; padding: 14px; border-radius: 16px; border: none; background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }

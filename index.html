@@ -6,7 +6,7 @@
   <title>VeloPvP — Weekly Gift Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="ambient-glow glow-1"></div>
@@ -33,17 +33,39 @@
 
     <!-- LOBBY VIEW -->
     <main id="lobbyView" class="view active">
-      <section class="gift-banner">
-        <div class="gift-top-row">
-          <span class="live-pill">🔥 WEEKLY GIFT CUP</span>
-          <span class="timer-pill" id="cupTimer">06d 23h 59m</span>
+      <!-- GIFT SHOWCASE + LIVE TIMER BELOW -->
+      <section class="gift-showcase-card">
+        <div class="showcase-badge">🔥 WEEKLY GIFT CUP • #1 WINNER</div>
+
+        <div class="gift-stage">
+          <div class="gift-aura"></div>
+          <!-- Replace emoji with <img> tag anytime for custom NFT image -->
+          <div class="gift-visual" id="giftVisual">🐸</div>
         </div>
-        <div class="gift-main">
-          <div class="gift-icon-wrap">🐸✨</div>
-          <div class="gift-info">
-            <span class="gift-label">1ST PLACE PRIZE</span>
-            <h2>Plush Pepe NFT Gift</h2>
-            <p>Compete in Ranked matches to climb #1 & claim the Telegram NFT Gift.</p>
+
+        <h2 class="gift-title" id="giftName">Plush Pepe NFT Gift</h2>
+        <p class="gift-subtitle">Rank #1 when the countdown ends to claim this Telegram Gift</p>
+
+        <!-- LIVE COUNTDOWN TIMER RIGHT BELOW THE GIFT -->
+        <div class="countdown-box">
+          <div class="time-unit">
+            <span class="time-val" id="cdDays">06</span>
+            <span class="time-lbl">DAYS</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-unit">
+            <span class="time-val" id="cdHours">23</span>
+            <span class="time-lbl">HRS</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-unit">
+            <span class="time-val" id="cdMins">59</span>
+            <span class="time-lbl">MIN</span>
+          </div>
+          <span class="time-sep">:</span>
+          <div class="time-unit">
+            <span class="time-val sec-highlight" id="cdSecs">59</span>
+            <span class="time-lbl">SEC</span>
           </div>
         </div>
       </section>
@@ -79,7 +101,7 @@
       </div>
     </main>
 
-    <!-- RANKS / LEADERBOARD VIEW -->
+    <!-- RANKS VIEW -->
     <section id="ranksView" class="view hidden">
       <div class="section-title">
         <h2>Weekly Leaderboard</h2>
@@ -106,19 +128,25 @@
 
       <div class="pack-grid">
         <div class="pack-card" onclick="openPayModal(5, '1.0 TON', '50 Stars')">
-          <div class="pack-top">💎 5</div>
-          <div class="pack-sub">5 Ranked Entries</div>
+          <div>
+            <div class="pack-top">💎 5</div>
+            <div class="pack-sub">5 Ranked Entries</div>
+          </div>
           <div class="pack-price">1.0 TON / 50 ⭐</div>
         </div>
         <div class="pack-card popular" onclick="openPayModal(15, '2.5 TON', '125 Stars')">
           <div class="pack-tag">BEST VALUE</div>
-          <div class="pack-top">💎 15</div>
-          <div class="pack-sub">15 Ranked Entries</div>
+          <div>
+            <div class="pack-top">💎 15</div>
+            <div class="pack-sub">15 Ranked Entries</div>
+          </div>
           <div class="pack-price">2.5 TON / 125 ⭐</div>
         </div>
         <div class="pack-card" onclick="openPayModal(40, '6.0 TON', '300 Stars')">
-          <div class="pack-top">💎 40</div>
-          <div class="pack-sub">Pro Grinder Pack</div>
+          <div>
+            <div class="pack-top">💎 40</div>
+            <div class="pack-sub">Pro Grinder Pack</div>
+          </div>
           <div class="pack-price">6.0 TON / 300 ⭐</div>
         </div>
       </div>
@@ -131,26 +159,26 @@
           <h3>Connect 4 Arena</h3>
           <button class="close-btn" onclick="closeModal('setupModal')">✕</button>
         </div>
-        <p class="modal-sub">Ranked matches cost Diamonds & award Gift Cup trophies.</p>
-        <div class="stake-options">
-          <button class="stake-btn" data-entry="0" onclick="selectMode(this, 0)">
+        <p class="modal-sub">Select entry mode to start a match:</p>
+        <div class="stake-options" id="stakeOptionsGroup">
+          <button type="button" class="stake-btn" data-entry="0">
             <span class="stake-val">FREE</span>
             <span class="stake-label">Practice (0 🏆)</span>
           </button>
-          <button class="stake-btn active" data-entry="1" onclick="selectMode(this, 1)">
+          <button type="button" class="stake-btn active" data-entry="1">
             <span class="stake-val">💎 1.0</span>
-            <span class="stake-label">Ranked (+30 🏆)</span>
+            <span class="stake-label">+30 🏆 Ranked</span>
           </button>
-          <button class="stake-btn" data-entry="3" onclick="selectMode(this, 3)">
+          <button type="button" class="stake-btn" data-entry="3">
             <span class="stake-val">💎 3.0</span>
-            <span class="stake-label">Pro (+100 🏆)</span>
+            <span class="stake-label">+100 🏆 Pro</span>
           </button>
         </div>
         <button class="primary-cta" onclick="startMatch()">Enter Match</button>
       </div>
     </div>
 
-    <!-- PAYMENT METHOD MODAL -->
+    <!-- PAYMENT MODAL -->
     <div id="payModal" class="modal-backdrop hidden">
       <div class="glass-modal">
         <div class="modal-top">
@@ -159,11 +187,11 @@
         </div>
         <p class="modal-sub">Choose your preferred payment gateway:</p>
         <div class="pay-methods">
-          <button class="pay-method-btn ton" onclick="processPayment('TON')">
+          <button class="pay-method-btn" onclick="processPayment('TON')">
             <span>💎 Pay with Tonkeeper</span>
             <strong id="tonPriceLabel">1.0 TON</strong>
           </button>
-          <button class="pay-method-btn stars" onclick="processPayment('STARS')">
+          <button class="pay-method-btn" onclick="processPayment('STARS')">
             <span>⭐ Pay with Telegram Stars</span>
             <strong id="starsPriceLabel">50 Stars</strong>
           </button>
@@ -224,6 +252,6 @@
       </button>
     </nav>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

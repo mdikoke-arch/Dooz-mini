@@ -6,8 +6,31 @@ if (tg) {
   tg.setBackgroundColor('#090d16');
 }
 
+// Configurable Weekly Gift Cup End Time (7 days from first load or fixed UTC timestamp)
+const CUP_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+let cupEndTime = Number(localStorage.getItem('velopvp_cup_end'));
+if (!cupEndTime || cupEndTime < Date.now()) {
+  cupEndTime = Date.now() + CUP_DURATION_MS;
+  localStorage.setItem('velopvp_cup_end', cupEndTime);
+}
+
+function updateCountdown() {
+  const diff = Math.max(0, cupEndTime - Date.now());
+  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((diff / (1000 * 60)) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+  document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+  document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+  document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+
 const state = {
-  balance: 0.00, // New users start with 0 diamonds
+  balance: 0.00,
   trophies: 0,
   entryFee: 1,
   pendingDiamonds: 0,
@@ -76,6 +99,16 @@ function renderLeaderboard() {
   }).join('');
 }
 
+// Stake mode button listener
+document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.entryFee = Number(btn.dataset.entry);
+    tg?.HapticFeedback?.selectionChanged?.();
+  });
+});
+
 function openGameSetup(gameId) {
   if (gameId === 'connect4') document.getElementById('setupModal').classList.remove('hidden');
 }
@@ -84,20 +117,13 @@ function closeModal(id) {
   document.getElementById(id).classList.add('hidden');
 }
 
-function selectMode(btn, fee) {
-  document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  state.entryFee = fee;
-}
-
 function startMatch() {
   if (state.entryFee > state.balance) {
     closeModal('setupModal');
     switchTab('wallet');
-    if (tg?.showAlert) tg.showAlert('You need Diamonds to enter Ranked Gift Cup matches! Top up or try Free Practice.');
+    if (tg?.showAlert) tg.showAlert('You need Diamonds to enter Ranked Gift Cup matches! Top up or select FREE Practice.');
     return;
   }
-
   state.balance -= state.entryFee;
   syncUI();
   closeModal('setupModal');
@@ -115,13 +141,9 @@ function openPayModal(diamonds, tonText, starsText) {
 }
 
 function processPayment(method) {
-  // Connects to Tonkeeper / Telegram Stars invoice in backend step
   closeModal('payModal');
-  if (tg?.showAlert) {
-    tg.showAlert(`${method} payment gateway will trigger invoice here once connected to @VeloPvP_bot backend.`);
-  } else {
-    alert(`${method} invoice ready for backend connection.`);
-  }
+  if (tg?.showAlert) tg.showAlert(`${method} payment gateway will trigger invoice once connected to @VeloPvP_bot backend.`);
+  else alert(`${method} invoice ready for backend connection.`);
 }
 
 function initConnect4() {
@@ -244,10 +266,8 @@ function finishMatch(isWin) {
   let trophyDelta = 0;
   if (state.entryFee === 1) trophyDelta = isWin ? 30 : -15;
   if (state.entryFee === 3) trophyDelta = isWin ? 100 : -45;
-
   state.trophies = Math.max(0, state.trophies + trophyDelta);
   syncUI();
-
   document.getElementById('resultIcon').textContent = isWin ? '🏆' : '💔';
   document.getElementById('resultTitle').textContent = isWin ? 'Victory!' : 'Defeat';
   document.getElementById('resultDesc').textContent = state.entryFee === 0
@@ -265,13 +285,7 @@ function showDraw() {
   document.getElementById('resultModal').classList.remove('hidden');
 }
 
-function leaveMatch() {
-  switchTab('lobby');
-}
-
-function backToLobby() {
-  closeModal('resultModal');
-  switchTab('lobby');
-}
+function leaveMatch() { switchTab('lobby'); }
+function backToLobby() { closeModal('resultModal'); switchTab('lobby'); }
 
 syncUI();
