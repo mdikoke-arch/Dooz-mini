@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VeloPvP — Skill Duel Arena</title>
+  <title>VeloPvP — Weekly Gift Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -20,29 +18,39 @@
         <div class="brand-logo">V</div>
         <div class="brand-info">
           <span class="brand-name">VeloPvP</span>
-          <span class="brand-tag">BETA</span>
+          <span class="brand-tag">SEASON 1</span>
         </div>
       </div>
-
-      <div class="wallet-pill" id="walletBtn">
-        <span class="diamond-icon">💎</span>
-        <span id="balanceAmount">0.00</span>
-        <span class="plus-badge">+</span>
+      <div class="header-stats">
+        <div class="trophy-pill">🏆 <span id="userTrophies">0</span></div>
+        <div class="wallet-pill" onclick="switchTab('wallet')">
+          <span>💎</span>
+          <span id="balanceAmount">0.00</span>
+          <span class="plus-badge">+</span>
+        </div>
       </div>
     </header>
 
+    <!-- LOBBY VIEW -->
     <main id="lobbyView" class="view active">
-      <section class="hero-card">
-        <div class="hero-content">
-          <span class="hero-pill">⚡ Live 1v1 Matches</span>
-          <h1>Play Skill Games.<br>Win Real Rewards.</h1>
-          <p>Fast-paced PvP duels directly inside Telegram.</p>
+      <section class="gift-banner">
+        <div class="gift-top-row">
+          <span class="live-pill">🔥 WEEKLY GIFT CUP</span>
+          <span class="timer-pill" id="cupTimer">06d 23h 59m</span>
+        </div>
+        <div class="gift-main">
+          <div class="gift-icon-wrap">🐸✨</div>
+          <div class="gift-info">
+            <span class="gift-label">1ST PLACE PRIZE</span>
+            <h2>Plush Pepe NFT Gift</h2>
+            <p>Compete in Ranked matches to climb #1 & claim the Telegram NFT Gift.</p>
+          </div>
         </div>
       </section>
 
       <div class="section-title">
         <h2>Arena Games</h2>
-        <span>Select a mode</span>
+        <span>Win trophies to rank up</span>
       </div>
 
       <div class="games-grid">
@@ -51,9 +59,9 @@
           <div class="game-details">
             <div class="game-header-row">
               <h3>Connect 4</h3>
-              <span class="badge-live">POPULAR</span>
+              <span class="badge-live">RANKED</span>
             </div>
-            <p>Drop discs strategically & align 4 to win.</p>
+            <p>Align 4 discs first. Win +30 🏆 in Ranked mode.</p>
           </div>
           <div class="arrow-btn">→</div>
         </div>
@@ -65,51 +73,108 @@
               <h3>Neon Reaction</h3>
               <span class="badge-soon">SOON</span>
             </div>
-            <p>Test your reflexes in a 5-second tap duel.</p>
-          </div>
-        </div>
-
-        <div class="game-card locked">
-          <div class="game-icon-box cyan-glow"><span>🎯</span></div>
-          <div class="game-details">
-            <div class="game-header-row">
-              <h3>Code Breaker</h3>
-              <span class="badge-soon">SOON</span>
-            </div>
-            <p>Crack the opponent's secret PIN first.</p>
+            <p>5-second reflex duel for quick trophies.</p>
           </div>
         </div>
       </div>
     </main>
 
+    <!-- RANKS / LEADERBOARD VIEW -->
+    <section id="ranksView" class="view hidden">
+      <div class="section-title">
+        <h2>Weekly Leaderboard</h2>
+        <span>Top 1 wins NFT Gift</span>
+      </div>
+      <div class="prize-note">
+        🎁 Current #1 receives <strong>Plush Pepe NFT Gift</strong> directly to their Telegram account when the timer hits zero.
+      </div>
+      <div id="leaderboardList" class="leaderboard-list"></div>
+    </section>
+
+    <!-- WALLET VIEW -->
+    <section id="walletView" class="view hidden">
+      <div class="wallet-hero">
+        <span class="w-label">YOUR ARENA BALANCE</span>
+        <div class="w-balance">💎 <span id="walletBigBalance">0.00</span></div>
+        <p>Use Diamonds to enter Ranked Gift Cup matches.</p>
+      </div>
+
+      <div class="section-title">
+        <h2>Buy Diamonds</h2>
+        <span>Instant Top-Up</span>
+      </div>
+
+      <div class="pack-grid">
+        <div class="pack-card" onclick="openPayModal(5, '1.0 TON', '50 Stars')">
+          <div class="pack-top">💎 5</div>
+          <div class="pack-sub">5 Ranked Entries</div>
+          <div class="pack-price">1.0 TON / 50 ⭐</div>
+        </div>
+        <div class="pack-card popular" onclick="openPayModal(15, '2.5 TON', '125 Stars')">
+          <div class="pack-tag">BEST VALUE</div>
+          <div class="pack-top">💎 15</div>
+          <div class="pack-sub">15 Ranked Entries</div>
+          <div class="pack-price">2.5 TON / 125 ⭐</div>
+        </div>
+        <div class="pack-card" onclick="openPayModal(40, '6.0 TON', '300 Stars')">
+          <div class="pack-top">💎 40</div>
+          <div class="pack-sub">Pro Grinder Pack</div>
+          <div class="pack-price">6.0 TON / 300 ⭐</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCH SETUP MODAL -->
     <div id="setupModal" class="modal-backdrop hidden">
       <div class="glass-modal">
         <div class="modal-top">
-          <h3 id="modalGameTitle">Connect 4 Duel</h3>
-          <button class="close-btn" onclick="closeSetupModal()">✕</button>
+          <h3>Connect 4 Arena</h3>
+          <button class="close-btn" onclick="closeModal('setupModal')">✕</button>
         </div>
-        <p class="modal-sub">Select entry mode to find an opponent</p>
+        <p class="modal-sub">Ranked matches cost Diamonds & award Gift Cup trophies.</p>
         <div class="stake-options">
-          <button class="stake-btn active" data-stake="0" onclick="selectStake(this, 0)">
+          <button class="stake-btn" data-entry="0" onclick="selectMode(this, 0)">
             <span class="stake-val">FREE</span>
-            <span class="stake-label">Practice Duel</span>
+            <span class="stake-label">Practice (0 🏆)</span>
           </button>
-          <button class="stake-btn" data-stake="1" onclick="selectStake(this, 1)">
+          <button class="stake-btn active" data-entry="1" onclick="selectMode(this, 1)">
             <span class="stake-val">💎 1.0</span>
-            <span class="stake-label">Win 💎 1.8</span>
+            <span class="stake-label">Ranked (+30 🏆)</span>
           </button>
-          <button class="stake-btn" data-stake="5" onclick="selectStake(this, 5)">
-            <span class="stake-val">💎 5.0</span>
-            <span class="stake-label">Win 💎 9.0</span>
+          <button class="stake-btn" data-entry="3" onclick="selectMode(this, 3)">
+            <span class="stake-val">💎 3.0</span>
+            <span class="stake-label">Pro (+100 🏆)</span>
           </button>
         </div>
-        <button class="primary-cta" id="startMatchBtn" onclick="startMatch()">Find Opponent</button>
+        <button class="primary-cta" onclick="startMatch()">Enter Match</button>
       </div>
     </div>
 
+    <!-- PAYMENT METHOD MODAL -->
+    <div id="payModal" class="modal-backdrop hidden">
+      <div class="glass-modal">
+        <div class="modal-top">
+          <h3 id="payTitle">Buy 💎 5</h3>
+          <button class="close-btn" onclick="closeModal('payModal')">✕</button>
+        </div>
+        <p class="modal-sub">Choose your preferred payment gateway:</p>
+        <div class="pay-methods">
+          <button class="pay-method-btn ton" onclick="processPayment('TON')">
+            <span>💎 Pay with Tonkeeper</span>
+            <strong id="tonPriceLabel">1.0 TON</strong>
+          </button>
+          <button class="pay-method-btn stars" onclick="processPayment('STARS')">
+            <span>⭐ Pay with Telegram Stars</span>
+            <strong id="starsPriceLabel">50 Stars</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME VIEW -->
     <section id="gameView" class="view hidden">
       <div class="match-hud">
-        <div class="player-card you active-turn" id="p1Card">
+        <div class="player-card active-turn" id="p1Card">
           <div class="avatar p1-bg">YOU</div>
           <div class="p-meta">
             <span class="p-name" id="p1Name">Player</span>
@@ -117,7 +182,7 @@
           </div>
         </div>
         <div class="vs-badge" id="turnTimer">YOUR TURN</div>
-        <div class="player-card opp" id="p2Card">
+        <div class="player-card" id="p2Card">
           <div class="p-meta right">
             <span class="p-name" id="p2Name">Opponent</span>
             <span class="p-disc">● Coral</span>
@@ -129,29 +194,31 @@
         <div id="connect4Board" class="c4-board"></div>
       </div>
       <div class="game-footer-actions">
-        <button class="ghost-btn" onclick="leaveMatch()">Leave Match</button>
+        <button class="ghost-btn" onclick="leaveMatch()">Forfeit Match</button>
       </div>
     </section>
 
+    <!-- RESULT MODAL -->
     <div id="resultModal" class="modal-backdrop hidden">
       <div class="glass-modal center">
         <div class="result-emoji" id="resultIcon">🏆</div>
         <h2 id="resultTitle">Victory!</h2>
-        <p id="resultDesc">You aligned 4 discs first.</p>
-        <button class="primary-cta" onclick="backToLobby()">Back to Arena</button>
+        <p id="resultDesc">+30 Trophies added to your Weekly Rank.</p>
+        <button class="primary-cta" onclick="backToLobby()">Continue</button>
       </div>
     </div>
 
+    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="nav-item active" onclick="switchTab('lobby')">
+      <button class="nav-item active" id="nav-lobby" onclick="switchTab('lobby')">
         <span class="nav-icon">🎮</span>
         <span>Arena</span>
       </button>
-      <button class="nav-item" onclick="alert('Leaderboard module coming next!')">
+      <button class="nav-item" id="nav-ranks" onclick="switchTab('ranks')">
         <span class="nav-icon">🏆</span>
         <span>Ranks</span>
       </button>
-      <button class="nav-item" onclick="alert('Wallet & TON Deposit module coming next!')">
+      <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')">
         <span class="nav-icon">💎</span>
         <span>Wallet</span>
       </button>

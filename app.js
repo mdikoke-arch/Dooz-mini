@@ -2,13 +2,15 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor('#0a0e17');
-  tg.setBackgroundColor('#0a0e17');
+  tg.setHeaderColor('#090d16');
+  tg.setBackgroundColor('#090d16');
 }
 
 const state = {
-  balance: 0.00,
-  selectedStake: 0,
+  balance: 0.00, // New users start with 0 diamonds
+  trophies: 0,
+  entryFee: 1,
+  pendingDiamonds: 0,
   rows: 6,
   cols: 7,
   board: [],
@@ -17,52 +19,116 @@ const state = {
   userName: tg?.initDataUnsafe?.user?.first_name || 'You'
 };
 
-document.getElementById('p1Name').textContent = state.userName;
-document.getElementById('balanceAmount').textContent = state.balance.toFixed(2);
+const rivals = [
+  { name: 'Liam_TON', trophies: 420 },
+  { name: 'CryptoViper', trophies: 350 },
+  { name: 'Alex_PvP', trophies: 290 },
+  { name: 'Niko99', trophies: 180 },
+  { name: 'ZedArena', trophies: 90 }
+];
+
+function syncUI() {
+  document.getElementById('p1Name').textContent = state.userName;
+  document.getElementById('balanceAmount').textContent = state.balance.toFixed(2);
+  document.getElementById('walletBigBalance').textContent = state.balance.toFixed(2);
+  document.getElementById('userTrophies').textContent = state.trophies;
+  renderLeaderboard();
+}
+
+function switchTab(tab) {
+  ['lobbyView', 'ranksView', 'walletView', 'gameView'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  ['nav-lobby', 'nav-ranks', 'nav-wallet'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+
+  if (tab === 'lobby') {
+    document.getElementById('lobbyView').classList.remove('hidden');
+    document.getElementById('nav-lobby').classList.add('active');
+  } else if (tab === 'ranks') {
+    document.getElementById('ranksView').classList.remove('hidden');
+    document.getElementById('nav-ranks').classList.add('active');
+    renderLeaderboard();
+  } else if (tab === 'wallet') {
+    document.getElementById('walletView').classList.remove('hidden');
+    document.getElementById('nav-wallet').classList.add('active');
+  }
+}
+
+function renderLeaderboard() {
+  const all = [...rivals, { name: `${state.userName} (You)`, trophies: state.trophies, isMe: true }]
+    .sort((a, b) => b.trophies - a.trophies);
+
+  const listEl = document.getElementById('leaderboardList');
+  listEl.innerHTML = all.map((p, idx) => {
+    const medal = idx === 0 ? '👑' : `#${idx + 1}`;
+    const cls = idx === 0 ? 'top1' : (p.isMe ? 'me' : '');
+    return `
+      <div class="rank-row ${cls}">
+        <div class="rank-left">
+          <span class="rank-num">${medal}</span>
+          <span>${p.name}</span>
+        </div>
+        <span class="rank-score">${p.trophies} 🏆</span>
+      </div>
+    `;
+  }).join('');
+}
 
 function openGameSetup(gameId) {
-  if (gameId !== 'connect4') return;
-  document.getElementById('setupModal').classList.remove('hidden');
+  if (gameId === 'connect4') document.getElementById('setupModal').classList.remove('hidden');
 }
 
-function closeSetupModal() {
-  document.getElementById('setupModal').classList.add('hidden');
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
 }
 
-function selectStake(btn, amount) {
+function selectMode(btn, fee) {
   document.querySelectorAll('.stake-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  state.selectedStake = amount;
+  state.entryFee = fee;
 }
 
 function startMatch() {
-  if (state.selectedStake > state.balance) {
-    if (tg?.showAlert) tg.showAlert('Insufficient diamond balance. Try Free Practice mode or top up!');
-    else alert('Insufficient diamond balance. Try Free Practice mode!');
+  if (state.entryFee > state.balance) {
+    closeModal('setupModal');
+    switchTab('wallet');
+    if (tg?.showAlert) tg.showAlert('You need Diamonds to enter Ranked Gift Cup matches! Top up or try Free Practice.');
     return;
   }
-  closeSetupModal();
+
+  state.balance -= state.entryFee;
+  syncUI();
+  closeModal('setupModal');
   document.getElementById('lobbyView').classList.add('hidden');
   document.getElementById('gameView').classList.remove('hidden');
   initConnect4();
 }
 
-function leaveMatch() {
-  document.getElementById('gameView').classList.add('hidden');
-  document.getElementById('lobbyView').classList.remove('hidden');
+function openPayModal(diamonds, tonText, starsText) {
+  state.pendingDiamonds = diamonds;
+  document.getElementById('payTitle').textContent = `Buy 💎 ${diamonds}`;
+  document.getElementById('tonPriceLabel').textContent = tonText;
+  document.getElementById('starsPriceLabel').textContent = starsText;
+  document.getElementById('payModal').classList.remove('hidden');
 }
 
-function backToLobby() {
-  document.getElementById('resultModal').classList.add('hidden');
-  leaveMatch();
+function processPayment(method) {
+  // Connects to Tonkeeper / Telegram Stars invoice in backend step
+  closeModal('payModal');
+  if (tg?.showAlert) {
+    tg.showAlert(`${method} payment gateway will trigger invoice here once connected to @VeloPvP_bot backend.`);
+  } else {
+    alert(`${method} invoice ready for backend connection.`);
+  }
 }
 
 function initConnect4() {
   state.board = Array.from({ length: state.rows }, () => Array(state.cols).fill(0));
   state.currentPlayer = 1;
   state.gameOver = false;
-  const opponents = ['Alex_TON', 'CryptoKing', 'Liam_PvP', 'Noah99', 'ZedMaster'];
-  document.getElementById('p2Name').textContent = opponents[Math.floor(Math.random() * opponents.length)];
+  document.getElementById('p2Name').textContent = rivals[Math.floor(Math.random() * rivals.length)].name;
   updateTurnUI();
   renderBoard();
 }
@@ -105,7 +171,7 @@ function dropDisc(col, player) {
       renderBoard();
       if (checkWin(r, col, player)) {
         state.gameOver = true;
-        setTimeout(() => showResult(player === 1), 350);
+        setTimeout(() => finishMatch(player === 1), 350);
       } else if (state.board[0].every(cell => cell !== 0)) {
         state.gameOver = true;
         setTimeout(() => showDraw(), 350);
@@ -119,11 +185,9 @@ function dropDisc(col, player) {
 function opponentMove() {
   if (state.gameOver) return;
   const validCols = [];
-  for (let c = 0; c < state.cols; c++) {
-    if (state.board[0][c] === 0) validCols.push(c);
-  }
-  if (validCols.length === 0) return;
-  let chosenCol = findBestMove(2) ?? findBestMove(1) ?? validCols[Math.floor(Math.random() * validCols.length)];
+  for (let c = 0; c < state.cols; c++) if (state.board[0][c] === 0) validCols.push(c);
+  if (!validCols.length) return;
+  const chosenCol = findBestMove(2) ?? findBestMove(1) ?? validCols[Math.floor(Math.random() * validCols.length)];
   dropDisc(chosenCol, 2);
   if (!state.gameOver) {
     state.currentPlayer = 1;
@@ -150,13 +214,13 @@ function checkWin(r, c, p) {
   const dirs = [[0,1], [1,0], [1,1], [1,-1]];
   for (const [dr, dc] of dirs) {
     let count = 1;
-    for (let step = 1; step < 4; step++) {
-      const nr = r + dr * step, nc = c + dc * step;
+    for (let s = 1; s < 4; s++) {
+      const nr = r + dr * s, nc = c + dc * s;
       if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.board[nr][nc] === p) count++;
       else break;
     }
-    for (let step = 1; step < 4; step++) {
-      const nr = r - dr * step, nc = c - dc * step;
+    for (let s = 1; s < 4; s++) {
+      const nr = r - dr * s, nc = c - dc * s;
       if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && state.board[nr][nc] === p) count++;
       else break;
     }
@@ -170,29 +234,44 @@ function updateTurnUI() {
   const p2 = document.getElementById('p2Card');
   const badge = document.getElementById('turnTimer');
   if (state.currentPlayer === 1) {
-    p1.classList.add('active-turn');
-    p2.classList.remove('active-turn');
-    badge.textContent = 'YOUR TURN';
+    p1.classList.add('active-turn'); p2.classList.remove('active-turn'); badge.textContent = 'YOUR TURN';
   } else {
-    p2.classList.add('active-turn');
-    p1.classList.remove('active-turn');
-    badge.textContent = 'OPPONENT...';
+    p2.classList.add('active-turn'); p1.classList.remove('active-turn'); badge.textContent = 'OPPONENT...';
   }
 }
 
-function showResult(isWin) {
-  const modal = document.getElementById('resultModal');
+function finishMatch(isWin) {
+  let trophyDelta = 0;
+  if (state.entryFee === 1) trophyDelta = isWin ? 30 : -15;
+  if (state.entryFee === 3) trophyDelta = isWin ? 100 : -45;
+
+  state.trophies = Math.max(0, state.trophies + trophyDelta);
+  syncUI();
+
   document.getElementById('resultIcon').textContent = isWin ? '🏆' : '💔';
   document.getElementById('resultTitle').textContent = isWin ? 'Victory!' : 'Defeat';
-  document.getElementById('resultDesc').textContent = isWin ? 'Great strategy! You aligned 4 discs first.' : 'Your opponent aligned 4 discs first.';
-  modal.classList.remove('hidden');
-  tg?.HapticFeedback?.notificationOccurred(isWin ? 'success' : 'error');
+  document.getElementById('resultDesc').textContent = state.entryFee === 0
+    ? 'Practice match finished. Play Ranked to earn Gift Cup trophies!'
+    : (isWin ? `You earned +${trophyDelta} 🏆 towards the Weekly NFT Gift!` : `You lost ${Math.abs(trophyDelta)} 🏆. Try again!`);
+  document.getElementById('resultModal').classList.remove('hidden');
 }
 
 function showDraw() {
-  const modal = document.getElementById('resultModal');
+  state.balance += state.entryFee;
+  syncUI();
   document.getElementById('resultIcon').textContent = '🤝';
   document.getElementById('resultTitle').textContent = 'Draw Match';
-  document.getElementById('resultDesc').textContent = 'The board is full. No winner this round.';
-  modal.classList.remove('hidden');
+  document.getElementById('resultDesc').textContent = 'Entry Diamonds refunded.';
+  document.getElementById('resultModal').classList.remove('hidden');
 }
+
+function leaveMatch() {
+  switchTab('lobby');
+}
+
+function backToLobby() {
+  closeModal('resultModal');
+  switchTab('lobby');
+}
+
+syncUI();
