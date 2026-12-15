@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Empty Valley Map</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #58a632; }
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+    #mapImg {
+      position: absolute;
+      width: 1100px;
+      height: 1100px;
+      max-width: none;
+      image-rendering: pixelated;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <img id="mapImg" src="map_bg.jpg" alt="Valley Map" />
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const viewport = document.getElementById('viewport');
+    const mapImg = document.getElementById('mapImg');
+    const MAP_SIZE = 1100;
+
+    let cam = { x: 0, y: 0, dragging: false, startX: 0, startY: 0 };
+
+    function updatePos() {
+      const minX = Math.min(0, window.innerWidth - MAP_SIZE);
+      const minY = Math.min(0, window.innerHeight - MAP_SIZE);
+      cam.x = Math.max(minX, Math.min(0, cam.x));
+      cam.y = Math.max(minY, Math.min(0, cam.y));
+      mapImg.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0)`;
+    }
+
+    function centerMap() {
+      cam.x = (window.innerWidth - MAP_SIZE) / 2;
+      cam.y = (window.innerHeight - MAP_SIZE) / 2;
+      updatePos();
+    }
+    window.addEventListener('resize', centerMap);
+    centerMap();
+
+    viewport.addEventListener('mousedown', e => { cam.dragging = true; cam.startX = e.clientX - cam.x; cam.startY = e.clientY - cam.y; });
+    window.addEventListener('mousemove', e => { if (!cam.dragging) return; cam.x = e.clientX - cam.startX; cam.y = e.clientY - cam.startY; updatePos(); });
+    window.addEventListener('mouseup', () => cam.dragging = false);
+
+    viewport.addEventListener('touchstart', e => { const t = e.touches[0]; cam.dragging = true; cam.startX = t.clientX - cam.x; cam.startY = t.clientY - cam.y; }, { passive: true });
+    viewport.addEventListener('touchmove', e => { if (!cam.dragging) return; const t = e.touches[0]; cam.x = t.clientX - cam.startX; cam.y = t.clientY - cam.startY; updatePos(); }, { passive: true });
+    viewport.addEventListener('touchend', () => cam.dragging = false);
+  </script>
+</body>
+</html>
