@@ -11,17 +11,180 @@ const currentTgUser = tg?.initDataUnsafe?.user;
 const isAdmin = (currentTgUser && Number(currentTgUser.id) === ADMIN_TELEGRAM_ID) || window.location.search.includes('admin=1');
 if (isAdmin) document.getElementById('adminEditGiftBtn').classList.remove('hidden');
 
-let giftConfig = JSON.parse(localStorage.getItem('velopvp_gift_cfg')) || {
+let giftConfig = JSON.parse(localStorage.getItem('velomine_gift_cfg')) || {
+  season: 1,
   title: 'Plush Pepe NFT Gift',
   emoji: '🐸',
   imageUrl: '',
+  minTrophies: 1000,
   endTime: Date.now() + (7 * 24 * 60 * 60 * 1000)
 };
 
+const defaultMiner = () => ({
+  gpuLv: 1,
+  tankLv: 1,
+  coolLv: 1,
+  tapLv: 1,
+  lastClaim: Date.now(),
+  fuelStart: Date.now(),
+  tapBonus: 0
+});
+
+const state = {
+  balance: 0.00,
+  trophies: 0,
+  userName: currentTgUser?.first_name || 'You',
+  miner: JSON.parse(localStorage.getItem('velomine_miner')) || defaultMiner()
+};
+
+const rivals = [
+  { name: 'Liam_TON', trophies: 720 },
+  { name: 'CryptoViper', trophies: 540 },
+  { name: 'Alex_TON', trophies: 380 },
+  { name: 'Niko99', trophies: 210 },
+  { name: 'ZedMiner', trophies: 95 }
+];
+
+function getFuelPercent() {
+  const elapsedHours = Math.max(0, (Date.now() - state.miner.fuelStart) / 3600000);
+  return Math.max(0, Math.round(100 - (elapsedHours / 24) * 100)); // Lasts 24h
+}
+
+function refuelRig() {
+  state.miner.fuelStart = Date.now();
+  saveMiner();
+  updateMinerLoop();
+  tg?.HapticFeedback?.notificationOccurred?.('success');
+  tg?.showAlert?.('⛽ Rig refueled to 100% for the next 24 hours!');
+}
+
+function getMiningStats() {
+  const fuelPct = getFuelPercent();
+  const efficiency = fuelPct > 0 ? 1 : 0.25; // Drops to 25% speed if out of fuel
+  const baseRate = 6 + (state.miner.gpuLv - 1) * 9;
+  const mult = 1 + (state.miner.coolLv - 1) * 0.25;
+  const ratePerHour = Math.max(1, Math.round(baseRate * mult * efficiency));
+  const maxHours = 2 + (state.miner.tankLv - 1) * 2;
+  const maxCapacity = ratePerHour * maxHours;
+  const elapsedHours = Math.max(0, (Date.now() - state.miner.lastClaim) / 3600000);
+  const mined = Math.min(maxCapacity, elapsedHours * ratePerHour + state.miner.tapBonus);
+  const tapPower = +(0.05 * state.miner.tapLv).toFixed(2);
+  return { ratePerHour, maxHours, maxCapacity, mined, fuelPct, tapPower };
+}
+
+function updateMinerLoop() {
+  const m = getMiningStats();
+  document.getElementById('mineRateDisplay').textContent = `+${m.ratePerHour} 🏆/hr`;
+  document.getElementById('minedPendingText').textContent = `${m.mined.toFixed(2)} 🏆`;
+  document.getElementById('tapPowerText').textContent = `TAP (+${m.tapPower} 🏆)`;
+  document.getElementById('tankCapText').textContent = `${m.maxHours}h`;
+
+  const fuelBtn = document.getElementById('fuelBtn');
+  document.getElementById('fuelPercent').textContent = `${m.fuelPct}%`;
+  fuelBtn.classList.toggle('low-fuel', m.fuelPct < 25);
+
+  const pct = Math.min(100, Math.round((m.mined / m.maxCapacity) * 100));
+  document.getElementById('tankPercentText').textContent = `${pct}%`;
+  document.getElementById('tankBarFill').style.width = `${pct}%`;
+}
+setInterval(updateMinerLoop, 1000);
+
+function tapBoostMiner() {
+  const m = getMiningStats();
+  if (m.mined < m.maxCapacity) {
+    state.miner.tapBonus += m.tapPower;
+    saveMiner();
+    updateMinerLoop();
+    tg?.HapticFeedback?.impactOccurred?.('light');
+  }
+}
+
+function claimMinedTrophies() {
+  const m = getMiningStats();
+  const whole = Math.floor(m.mined);
+  if (whole < 1) {
+    tg?.showAlert?.('Mine at least 1.00 🏆 before claiming!');
+    return;
+  }
+  state.trophies += whole;
+  state.miner.lastClaim = Date.now();
+  state.miner.tapBonus = 0;
+  saveMiner();
+  syncUI();
+  updateMinerLoop();
+  tg?.HapticFeedback?.notificationOccurred?.('success');
+}
+
+function renderUpgrades() {
+  const items = [
+    {
+      key: 'gpuLv', icon: '⚡', name: 'GPU Hashrate',
+      lv: state.miner.gpuLv, desc: 'Increases 🏆 mined per hour',
+      costType: state.miner.gpuLv === 1 ? 'trophies' : 'diamonds',
+      cost: state.miner.gpuLv === 1 ? 20 : state.miner.gpuLv * 2
+    },
+    {
+      key: 'tankLv', icon: '🔋', name: 'Quantum Tank',
+      lv: state.miner.tankLv, desc: '+2h offline storage capacity',
+      costType: 'diamonds', cost: state.miner.tankLv * 1.5
+    },
+    {
+      key: 'coolLv', icon: '❄️', name: 'Cryo Cooling',
+      lv: state.miner.coolLv, desc: '+25% total mining multiplier',
+      costType: 'diamonds', cost: state.miner.coolLv * 3
+    },
+    {
+      key: 'tapLv', icon: '🚀', name: 'Overclock Chip',
+      lv: state.miner.tapLv, desc: '+0.05 🏆 bonus per manual tap',
+      costType: 'diamonds', cost: state.miner.tapLv * 1
+    }
+  ];
+
+  document.getElementById('upgradesList').innerHTML = items.map(u => {
+    const label = u.costType === 'trophies' ? `${u.cost} 🏆` : `💎 ${u.cost}`;
+    const cls = u.costType === 'trophies' ? 'upg-btn free-upg' : 'upg-btn';
+    return `
+      <div class="upg-card">
+        <div class="upg-left">
+          <div class="upg-icon">${u.icon}</div>
+          <div class="upg-info">
+            <h4>${u.name} <span class="mini-tag">LV ${u.lv}</span></h4>
+            <p>${u.desc}</p>
+          </div>
+        </div>
+        <button class="${cls}" onclick="buyUpgrade('${u.key}', '${u.costType}', ${u.cost})">${label}</button>
+      </div>`;
+  }).join('');
+}
+
+function buyUpgrade(key, costType, cost) {
+  if (costType === 'trophies') {
+    if (state.trophies < cost) return tg?.showAlert?.(`Need ${cost} 🏆 to unlock Lv.2!`);
+    state.trophies -= cost;
+  } else {
+    if (state.balance < cost) {
+      switchTab('wallet');
+      return tg?.showAlert?.(`Need 💎 ${cost} to upgrade your Mining Rig!`);
+    }
+    state.balance -= cost;
+  }
+  state.miner[key]++;
+  saveMiner();
+  syncUI();
+  renderUpgrades();
+  updateMinerLoop();
+  tg?.HapticFeedback?.notificationOccurred?.('success');
+}
+
+function saveMiner() {
+  localStorage.setItem('velomine_miner', JSON.stringify(state.miner));
+}
+
 function renderGiftShowcase() {
+  document.getElementById('seasonBadge').textContent = `SEASON ${giftConfig.season || 1}`;
   document.getElementById('giftName').textContent = giftConfig.title;
-  const rankNote = document.getElementById('rankPrizeName');
-  if (rankNote) rankNote.textContent = giftConfig.title;
+  document.getElementById('rankPrizeName').textContent = giftConfig.title;
+  document.getElementById('rankMinCapText').textContent = `${giftConfig.minTrophies.toLocaleString()} 🏆`;
   const visualEl = document.getElementById('giftVisual');
   if (giftConfig.imageUrl) {
     visualEl.innerHTML = `<img src="${giftConfig.imageUrl}" alt="Gift" onerror="this.parentElement.textContent='${giftConfig.emoji || '🎁'}'" />`;
@@ -41,11 +204,12 @@ setInterval(updateCountdown, 1000);
 renderGiftShowcase();
 updateCountdown();
 
+// Admin Modal Controls
 let tempPresetEmoji = '🎁', tempImageUrl = '';
 function openAdminGiftModal() {
   if (!isAdmin) return;
   document.getElementById('inputGiftTitle').value = giftConfig.title;
-  document.getElementById('inputGiftLink').value = '';
+  document.getElementById('inputMinTrophies').value = giftConfig.minTrophies;
   document.getElementById('adminGiftModal').classList.remove('hidden');
 }
 function applyGiftPreset(title, emoji, imgUrl) {
@@ -63,51 +227,52 @@ function autoParseNftLink(url) {
 function saveAdminGift() {
   if (!isAdmin) return;
   giftConfig = {
+    ...giftConfig,
     title: document.getElementById('inputGiftTitle').value.trim() || 'Limited NFT Gift',
     emoji: tempPresetEmoji,
     imageUrl: tempImageUrl,
+    minTrophies: Math.max(100, Number(document.getElementById('inputMinTrophies').value) || 1000),
     endTime: Date.now() + (Math.max(1, Number(document.getElementById('inputTimerHours').value) || 168) * 3600000)
   };
-  localStorage.setItem('velopvp_gift_cfg', JSON.stringify(giftConfig));
-  renderGiftShowcase(); updateCountdown(); closeModal('adminGiftModal');
+  localStorage.setItem('velomine_gift_cfg', JSON.stringify(giftConfig));
+  renderGiftShowcase(); syncUI(); closeModal('adminGiftModal');
 }
 
-const state = {
-  balance: 0.00,
-  trophies: 0,
-  entryFee: 1,
-  selectedGame: 'connect4',
-  rows: 6, cols: 7, board: [], currentPlayer: 1, gameOver: false,
-  userName: currentTgUser?.first_name || 'You'
-};
-
-const rivals = [
-  { name: 'Liam_TON', trophies: 420 },
-  { name: 'CryptoViper', trophies: 350 },
-  { name: 'Alex_PvP', trophies: 290 },
-  { name: 'Niko99', trophies: 180 },
-  { name: 'ZedArena', trophies: 90 }
-];
+function resetWeeklySeason() {
+  if (!isAdmin) return;
+  giftConfig.season = (giftConfig.season || 1) + 1;
+  localStorage.setItem('velomine_gift_cfg', JSON.stringify(giftConfig));
+  state.trophies = 0;
+  state.miner = defaultMiner();
+  saveMiner();
+  renderGiftShowcase(); renderUpgrades(); syncUI(); updateMinerLoop();
+  closeModal('adminGiftModal');
+  tg?.showAlert?.(`🔄 Season ${giftConfig.season} started! All rigs and trophies reset to Level 1.`);
+}
 
 function syncUI() {
   document.getElementById('balanceAmount').textContent = state.balance.toFixed(2);
   document.getElementById('walletBigBalance').textContent = state.balance.toFixed(2);
   document.getElementById('userTrophies').textContent = state.trophies;
-  renderLeaderboard();
-}
 
-function switchTab(tab) {
-  ['lobbyView', 'ranksView', 'walletView', 'connect4View', 'towerView', 'penaltyView'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-  ['nav-lobby', 'nav-ranks', 'nav-wallet'].forEach(id => document.getElementById(id).classList.remove('active'));
-  if (tab === 'lobby') { document.getElementById('lobbyView').classList.remove('hidden'); document.getElementById('nav-lobby').classList.add('active'); }
-  if (tab === 'ranks') { document.getElementById('ranksView').classList.remove('hidden'); document.getElementById('nav-ranks').classList.add('active'); renderLeaderboard(); }
-  if (tab === 'wallet') { document.getElementById('walletView').classList.remove('hidden'); document.getElementById('nav-wallet').classList.add('active'); }
-}
+  const all = [...rivals, { name: `${state.userName} (You)`, trophies: state.trophies, isMe: true }]
+    .sort((a, b) => b.trophies - a.trophies);
+  const topScore = all[0].trophies;
+  const req = giftConfig.minTrophies;
+  const pct = Math.min(100, Math.round((topScore / req) * 100));
 
-function renderLeaderboard() {
-  const all = [...rivals, { name: `${state.userName} (You)`, trophies: state.trophies, isMe: true }].sort((a, b) => b.trophies - a.trophies);
+  document.getElementById('lobbyGoalText').textContent = `${topScore.toLocaleString()} / ${req.toLocaleString()} 🏆`;
+  document.getElementById('lobbyGoalBar').style.width = `${pct}%`;
+
+  const badge = document.getElementById('prizeStatusBadge');
+  if (topScore >= req) {
+    badge.textContent = '🔓 PRIZE UNLOCKED';
+    badge.className = 'status-unlocked';
+  } else {
+    badge.textContent = `🔒 NEED ${(req - topScore).toLocaleString()} MORE 🏆`;
+    badge.className = 'status-locked';
+  }
+
   document.getElementById('leaderboardList').innerHTML = all.map((p, idx) => `
     <div class="rank-row ${idx === 0 ? 'top1' : (p.isMe ? 'me' : '')}">
       <div class="rank-left"><span>${idx === 0 ? '👑' : '#' + (idx + 1)}</span><span>${p.name}</span></div>
@@ -115,51 +280,16 @@ function renderLeaderboard() {
     </div>`).join('');
 }
 
-document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.entryFee = Number(btn.dataset.entry);
-  });
-});
-
-function openGameSetup(gameId) {
-  state.selectedGame = gameId;
-  const titles = { connect4: 'Connect 4 Arena', tower: 'Tower Stack Duel', penalty: 'Penalty Shootout 1v1' };
-  document.getElementById('setupModalTitle').textContent = titles[gameId] || 'Arena Match';
-  document.getElementById('setupModal').classList.remove('hidden');
+function switchTab(tab) {
+  ['mineView', 'rigView', 'ranksView', 'walletView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['nav-mine', 'nav-rig', 'nav-ranks', 'nav-wallet'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(`${tab}View`).classList.remove('hidden');
+  document.getElementById(`nav-${tab}`).classList.add('active');
+  if (tab === 'rig') renderUpgrades();
+  if (tab === 'ranks') syncUI();
 }
+
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-function startMatch() {
-  if (state.entryFee > state.balance) {
-    closeModal('setupModal'); switchTab('wallet');
-    tg?.showAlert?.('Not enough Diamonds for Ranked mode! Top up or choose FREE Practice.');
-    return;
-  }
-  state.balance -= state.entryFee;
-  syncUI(); closeModal('setupModal');
-  document.getElementById('lobbyView').classList.add('hidden');
-  const rivalName = rivals[Math.floor(Math.random() * rivals.length)].name;
-
-  if (state.selectedGame === 'connect4') {
-    document.getElementById('connect4View').classList.remove('hidden');
-    document.getElementById('p1Name').textContent = state.userName;
-    document.getElementById('p2Name').textContent = rivalName;
-    initConnect4();
-  } else if (state.selectedGame === 'tower') {
-    document.getElementById('towerView').classList.remove('hidden');
-    document.getElementById('tP1Name').textContent = state.userName;
-    document.getElementById('tP2Name').textContent = rivalName;
-    initTowerGame();
-  } else if (state.selectedGame === 'penalty') {
-    document.getElementById('penaltyView').classList.remove('hidden');
-    document.getElementById('penP1Name').textContent = state.userName;
-    document.getElementById('penP2Name').textContent = rivalName;
-    initPenaltyGame();
-  }
-}
-
 function openPayModal(diamonds, tonText, starsText) {
   document.getElementById('payTitle').textContent = `Buy 💎 ${diamonds}`;
   document.getElementById('tonPriceLabel').textContent = tonText;
@@ -171,208 +301,5 @@ function processPayment(method) {
   tg?.showAlert?.(`${method} payment invoice will trigger once connected to @VeloPvP_bot Python backend.`);
 }
 
-/* ================= GAME 1: CONNECT 4 ================= */
-function initConnect4() {
-  state.board = Array.from({ length: 6 }, () => Array(7).fill(0));
-  state.currentPlayer = 1; state.gameOver = false;
-  updateC4TurnUI(); renderC4Board();
-}
-function renderC4Board() {
-  const el = document.getElementById('connect4Board'); el.innerHTML = '';
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
-    const cell = document.createElement('div'); cell.className = 'c4-cell';
-    cell.onclick = () => {
-      if (state.gameOver || state.currentPlayer !== 1) return;
-      if (dropC4Disc(c, 1) && !state.gameOver) { state.currentPlayer = 2; updateC4TurnUI(); setTimeout(c4BotMove, 550); }
-    };
-    if (state.board[r][c]) { const d = document.createElement('div'); d.className = `disc p${state.board[r][c]}`; cell.appendChild(d); }
-    el.appendChild(cell);
-  }
-}
-function dropC4Disc(col, p) {
-  for (let r = 5; r >= 0; r--) if (!state.board[r][col]) {
-    state.board[r][col] = p; renderC4Board();
-    if (checkC4Win(r, col, p)) { state.gameOver = true; setTimeout(() => finishMatch(p === 1), 300); }
-    else if (state.board[0].every(x => x)) { state.gameOver = true; setTimeout(() => showDraw(), 300); }
-    return true;
-  }
-  return false;
-}
-function c4BotMove() {
-  if (state.gameOver) return;
-  const cols = [0,1,2,3,4,5,6].filter(c => !state.board[0][c]);
-  if (cols.length) dropC4Disc(cols[Math.floor(Math.random() * cols.length)], 2);
-  if (!state.gameOver) { state.currentPlayer = 1; updateC4TurnUI(); }
-}
-function checkC4Win(r, c, p) {
-  for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
-    let cnt = 1;
-    for (let s = 1; s < 4; s++) if (state.board[r+dr*s]?.[c+dc*s] === p) cnt++; else break;
-    for (let s = 1; s < 4; s++) if (state.board[r-dr*s]?.[c-dc*s] === p) cnt++; else break;
-    if (cnt >= 4) return true;
-  }
-  return false;
-}
-function updateC4TurnUI() {
-  document.getElementById('p1Card').classList.toggle('active-turn', state.currentPlayer === 1);
-  document.getElementById('p2Card').classList.toggle('active-turn', state.currentPlayer === 2);
-  document.getElementById('turnTimer').textContent = state.currentPlayer === 1 ? 'YOUR TURN' : 'OPPONENT...';
-}
-
-/* ================= GAME 2: TOWER STACK ================= */
-let towerAnimId, towerState = {};
-function initTowerGame() {
-  cancelAnimationFrame(towerAnimId);
-  const targetFloors = 5 + Math.floor(Math.random() * 4); // Rival target 5..8
-  towerState = {
-    active: true,
-    blocks: [{ x: 95, w: 150, y: 330, color: '#38bdf8' }],
-    moving: { x: 10, w: 150, y: 302, dir: 1, speed: 3.4 },
-    floors: 0,
-    target: targetFloors
-  };
-  document.getElementById('towerYourScore').textContent = `Floor: 0/10`;
-  document.getElementById('towerRivalScore').textContent = `Rival: ${targetFloors}/10`;
-  loopTower();
-}
-function loopTower() {
-  if (!towerState.active) return;
-  const canvas = document.getElementById('towerCanvas');
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  const m = towerState.moving;
-  m.x += m.dir * m.speed;
-  if (m.x + m.w > canvas.width - 10 || m.x < 10) m.dir *= -1;
-
-  // Draw stacked blocks
-  towerState.blocks.forEach(b => {
-    ctx.fillStyle = b.color;
-    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, 24, 6); ctx.fill();
-  });
-  // Draw moving block
-  ctx.fillStyle = '#c084fc';
-  ctx.beginPath(); ctx.roundRect(m.x, m.y, m.w, 24, 6); ctx.fill();
-
-  towerAnimId = requestAnimationFrame(loopTower);
-}
-function dropTowerBlock() {
-  if (!towerState.active) return;
-  const top = towerState.blocks[towerState.blocks.length - 1];
-  const m = towerState.moving;
-  const overlapStart = Math.max(top.x, m.x);
-  const overlapEnd = Math.min(top.x + top.w, m.x + m.w);
-  const overlapW = overlapEnd - overlapStart;
-
-  if (overlapW <= 8) {
-    towerState.active = false;
-    cancelAnimationFrame(towerAnimId);
-    finishMatch(towerState.floors > towerState.target);
-    return;
-  }
-
-  towerState.floors++;
-  const colors = ['#38bdf8', '#818cf8', '#a855f7', '#ec4899', '#22d3ee'];
-  towerState.blocks.push({ x: overlapStart, w: overlapW, y: m.y, color: colors[towerState.floors % colors.length] });
-  document.getElementById('towerYourScore').textContent = `Floor: ${towerState.floors}/10`;
-  tg?.HapticFeedback?.impactOccurred?.('light');
-
-  if (towerState.floors >= 10) {
-    towerState.active = false;
-    cancelAnimationFrame(towerAnimId);
-    finishMatch(true);
-    return;
-  }
-
-  // Shift tower down if getting high
-  if (towerState.blocks.length > 7) towerState.blocks.forEach(b => b.y += 28);
-  const newTopY = towerState.blocks[towerState.blocks.length - 1].y - 28;
-  towerState.moving = { x: 12, w: overlapW, y: newTopY, dir: 1, speed: Math.min(6.2, 3.4 + towerState.floors * 0.28) };
-}
-
-/* ================= GAME 3: PENALTY SHOOTOUT ================= */
-let penState = {};
-function initPenaltyGame() {
-  penState = { round: 1, maxRounds: 3, isShooting: true, youGoals: 0, oppGoals: 0, busy: false };
-  updatePenaltyUI('Pick a corner to shoot:');
-}
-function updatePenaltyUI(msg) {
-  document.getElementById('penRoundBadge').textContent = `ROUND ${penState.round}/${penState.maxRounds}`;
-  document.getElementById('penYouGoals').textContent = `Goals: ${penState.youGoals}`;
-  document.getElementById('penOppGoals').textContent = `Goals: ${penState.oppGoals}`;
-  document.getElementById('penRoleText').textContent = penState.isShooting ? '⚽ YOUR TURN TO SHOOT!' : '🧤 YOUR TURN TO SAVE!';
-  document.getElementById('penFeedback').textContent = msg;
-  document.getElementById('keeperSprite').style.left = '50%';
-  document.getElementById('ballSprite').style.cssText = 'bottom: 14px; left: 50%;';
-}
-function playPenaltyTurn(choice) {
-  if (penState.busy) return;
-  penState.busy = true;
-  const dirs = ['left', 'center', 'right'];
-  const aiChoice = dirs[Math.floor(Math.random() * 3)];
-  const posMap = { left: '22%', center: '50%', right: '78%' };
-
-  const shootDir = penState.isShooting ? choice : aiChoice;
-  const diveDir = penState.isShooting ? aiChoice : choice;
-
-  document.getElementById('keeperSprite').style.left = posMap[diveDir];
-  document.getElementById('ballSprite').style.bottom = '115px';
-  document.getElementById('ballSprite').style.left = posMap[shootDir];
-
-  const scored = shootDir !== diveDir;
-  setTimeout(() => {
-    if (penState.isShooting) {
-      if (scored) { penState.youGoals++; document.getElementById('penFeedback').textContent = '🔥 GOAL! Great strike!'; }
-      else document.getElementById('penFeedback').textContent = '🧤 SAVED by the keeper!';
-      penState.isShooting = false;
-      setTimeout(() => { penState.busy = false; updatePenaltyUI('Predict rival shot & dive:'); }, 900);
-    } else {
-      if (scored) { penState.oppGoals++; document.getElementById('penFeedback').textContent = '⚽ Rival scored!'; }
-      else document.getElementById('penFeedback').textContent = '🔥 WHAT A SAVE!';
-
-      if (penState.round >= penState.maxRounds) {
-        setTimeout(() => {
-          if (penState.youGoals === penState.oppGoals) showDraw();
-          else finishMatch(penState.youGoals > penState.oppGoals);
-        }, 800);
-      } else {
-        penState.round++;
-        penState.isShooting = true;
-        setTimeout(() => { penState.busy = false; updatePenaltyUI('Pick a corner to shoot:'); }, 900);
-      }
-    }
-    document.getElementById('penYouGoals').textContent = `Goals: ${penState.youGoals}`;
-    document.getElementById('penOppGoals').textContent = `Goals: ${penState.oppGoals}`;
-  }, 420);
-}
-
-/* ================= COMMON MATCH FINISH ================= */
-function finishMatch(isWin) {
-  cancelAnimationFrame(towerAnimId);
-  let trophyDelta = 0;
-  if (state.entryFee === 1) trophyDelta = isWin ? 30 : -15;
-  if (state.entryFee === 3) trophyDelta = isWin ? 100 : -45;
-  state.trophies = Math.max(0, state.trophies + trophyDelta);
-  syncUI();
-  document.getElementById('resultIcon').textContent = isWin ? '🏆' : '💔';
-  document.getElementById('resultTitle').textContent = isWin ? 'Victory!' : 'Defeat';
-  document.getElementById('resultDesc').textContent = state.entryFee === 0
-    ? 'Practice finished. Play Ranked to earn Gift Cup trophies!'
-    : (isWin ? `You earned +${trophyDelta} 🏆 towards the Weekly NFT Gift!` : `You lost ${Math.abs(trophyDelta)} 🏆. Try again!`);
-  document.getElementById('resultModal').classList.remove('hidden');
-}
-
-function showDraw() {
-  cancelAnimationFrame(towerAnimId);
-  state.balance += state.entryFee;
-  syncUI();
-  document.getElementById('resultIcon').textContent = '🤝';
-  document.getElementById('resultTitle').textContent = 'Draw Match';
-  document.getElementById('resultDesc').textContent = 'Entry Diamonds refunded.';
-  document.getElementById('resultModal').classList.remove('hidden');
-}
-
-function leaveMatch() { cancelAnimationFrame(towerAnimId); switchTab('lobby'); }
-function backToLobby() { closeModal('resultModal'); switchTab('lobby'); }
-
 syncUI();
+updateMinerLoop();
