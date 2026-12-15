@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VeloFarm — Weekly Harvest Cup</title>
+  <title>VeloFarm 3D — Weekly Harvest Cup</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body>
   <div class="app-shell">
@@ -15,7 +15,7 @@
       <div class="brand">
         <div class="brand-logo">🌾</div>
         <div class="brand-info">
-          <span class="brand-name">VeloFarm</span>
+          <span class="brand-name">VeloFarm 3D</span>
           <span class="brand-tag" id="seasonBadge">SEASON 1</span>
         </div>
       </div>
@@ -29,9 +29,8 @@
       </div>
     </header>
 
-    <!-- TAB 1: LARGE PANNABLE FARM VIEW -->
+    <!-- TAB 1: 3D PANNABLE FARM VIEW -->
     <main id="farmView" class="view active">
-      <!-- COMPACT WOODEN/GOLD PRIZE BANNER -->
       <section class="prize-banner">
         <button id="adminEditGiftBtn" class="admin-pencil-btn hidden" onclick="openAdminGiftModal()">✏️</button>
         <div class="prize-top-row">
@@ -51,18 +50,18 @@
         </div>
       </section>
 
-      <!-- LARGE DRAGGABLE ISOMETRIC MAP -->
+      <!-- LARGE 3D ISOMETRIC MAP -->
       <div class="map-viewport" id="mapViewport">
         <canvas id="farmCanvas"></canvas>
         <div class="map-hud-top">
-          <span class="hud-chip">🌱 Seed: <strong id="hudSeedName">Golden Wheat</strong></span>
-          <span class="hud-chip" id="hudWaterBadge" onclick="waterAllPlots()">💧 Water: <strong id="hudWaterPct">100%</strong></span>
+          <span class="hud-chip">🌱 <strong id="hudSeedName">Golden Wheat</strong></span>
+          <span class="hud-chip" onclick="waterAllPlots()">💧 <strong id="hudWaterPct">100%</strong></span>
         </div>
         <button class="recenter-btn" onclick="recenterCamera()" title="Center Map">🎯</button>
-        <div class="drag-hint">👆 Drag map to explore locked VIP plots</div>
+        <div class="drag-hint">👆 Drag 3D map to explore Barn, Mill & VIP plots</div>
       </div>
 
-      <!-- ACTION CONTROLS -->
+      <!-- 3D TACTILE CONTROLS -->
       <div class="farm-controls">
         <button class="harvest-cta" onclick="harvestAllReady()">
           🌾 HARVEST ALL (<span id="readyHarvestCount">0</span> READY)
@@ -77,11 +76,11 @@
     <!-- TAB 2: FARM UPGRADES (RESETS WEEKLY) -->
     <section id="upgradesView" class="view hidden">
       <div class="section-title">
-        <h2>Farm & Seed Upgrades</h2>
+        <h2>3D Farm Upgrades</h2>
         <span class="reset-tag">🔄 Resets Weekly</span>
       </div>
       <div class="info-note">
-        🚜 Expand your land and upgrade seeds to climb #1 faster. All plots and upgrades reset when a new weekly NFT prize starts!
+        🚜 Upgrade seeds, fertilizer, and expand your 3D land plots to reach #1. All plots and upgrades reset when a new weekly NFT prize starts!
       </div>
       <div class="upgrades-list" id="upgradesList"></div>
     </section>
@@ -103,7 +102,7 @@
       <div class="wallet-hero">
         <span class="w-label">YOUR DIAMOND BALANCE</span>
         <div class="w-balance">💎 <span id="walletBigBalance">0.00</span></div>
-        <p>Unlock VIP Farm Plots & Rare Seeds to win the Weekly NFT Gift.</p>
+        <p>Unlock VIP 3D Farm Plots & Rare Seeds to win the Weekly NFT Gift.</p>
       </div>
       <div class="section-title"><h2>Diamond Packs</h2><span>Instant Top-Up</span></div>
       <div class="pack-grid">
@@ -196,6 +195,6 @@
       <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">💎</span><span>Shop</span></button>
     </nav>
   </div>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

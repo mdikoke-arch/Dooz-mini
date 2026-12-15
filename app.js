@@ -3,8 +3,8 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor('#ccebc5');
-  tg.setBackgroundColor('#8cd069');
+  tg.setHeaderColor('#bfe8b8');
+  tg.setBackgroundColor('#7ec857');
 }
 
 const currentTgUser = tg?.initDataUnsafe?.user;
@@ -12,10 +12,10 @@ const isAdmin = (currentTgUser && Number(currentTgUser.id) === ADMIN_TELEGRAM_ID
 if (isAdmin) document.getElementById('adminEditGiftBtn').classList.remove('hidden');
 
 const SEED_TYPES = [
-  { lv: 1, name: 'Golden Wheat', icon: '🌾', yield: 12, growSec: 25 },
-  { lv: 2, name: 'Ruby Strawberries', icon: '🍓', yield: 28, growSec: 30 },
-  { lv: 3, name: 'Sun Pumpkins', icon: '🎃', yield: 55, growSec: 35 },
-  { lv: 4, name: 'Magic Apple Tree', icon: '🍎', yield: 110, growSec: 40 }
+  { lv: 1, name: 'Golden Wheat', type: 'wheat', yield: 12, growSec: 25 },
+  { lv: 2, name: 'Ruby Strawberries', type: 'berry', yield: 28, growSec: 30 },
+  { lv: 3, name: 'Sun Pumpkins', type: 'pumpkin', yield: 55, growSec: 35 },
+  { lv: 4, name: 'Magic Apple Tree', type: 'tree', yield: 110, growSec: 40 }
 ];
 
 let giftConfig = JSON.parse(localStorage.getItem('velofarm_gift_cfg')) || {
@@ -27,15 +27,14 @@ let giftConfig = JSON.parse(localStorage.getItem('velofarm_gift_cfg')) || {
   endTime: Date.now() + (7 * 24 * 60 * 60 * 1000)
 };
 
-// 9 Isometric Plots across a large pannable map (First 3 unlocked by default)
 const defaultFarm = () => ({
   seedLv: 1,
   fertilizerLv: 1,
   wateredUntil: Date.now() + 3600000,
   plots: [
-    { id: 0, gx: 0, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 20000 },
-    { id: 1, gx: 1, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 10000 },
-    { id: 2, gx: 0, gy: 1, unlocked: true, cost: 0, plantedAt: Date.now() },
+    { id: 0, gx: 0, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 25000 },
+    { id: 1, gx: 1, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 15000 },
+    { id: 2, gx: 0, gy: 1, unlocked: true, cost: 0, plantedAt: Date.now() - 5000 },
     { id: 3, gx: 1, gy: 1, unlocked: false, cost: 2, plantedAt: 0 },
     { id: 4, gx: -1, gy: 0, unlocked: false, cost: 3, plantedAt: 0 },
     { id: 5, gx: -1, gy: 1, unlocked: false, cost: 4, plantedAt: 0 },
@@ -60,13 +59,8 @@ const rivals = [
   { name: 'ZedRanch', trophies: 95 }
 ];
 
-function saveFarm() {
-  localStorage.setItem('velofarm_data', JSON.stringify(state.farm));
-}
-
-function getCurrentSeed() {
-  return SEED_TYPES[Math.min(SEED_TYPES.length - 1, state.farm.seedLv - 1)];
-}
+function saveFarm() { localStorage.setItem('velofarm_data', JSON.stringify(state.farm)); }
+function getCurrentSeed() { return SEED_TYPES[Math.min(SEED_TYPES.length - 1, state.farm.seedLv - 1)]; }
 
 function getPlotProgress(plot) {
   if (!plot.unlocked || !plot.plantedAt) return 0;
@@ -77,11 +71,10 @@ function getPlotProgress(plot) {
   return Math.min(1, (Date.now() - plot.plantedAt) / effectiveGrowMs);
 }
 
-/* ================= ISOMETRIC PANNABLE MAP ENGINE ================= */
 const canvas = document.getElementById('farmCanvas');
 const ctx = canvas.getContext('2d');
-let cam = { x: 0, y: 20, dragging: false, startX: 0, startY: 0, moved: false };
-const TILE_W = 104, TILE_H = 54;
+let cam = { x: 0, y: 35, dragging: false, startX: 0, startY: 0, moved: false };
+const TILE_W = 108, TILE_H = 56;
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -93,65 +86,219 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function recenterCamera() {
-  cam.x = 0; cam.y = 20;
+  cam.x = 0; cam.y = 35;
   tg?.HapticFeedback?.impactOccurred?.('light');
 }
 
 function isoToScreen(gx, gy) {
   const w = canvas.parentElement.clientWidth;
   const h = canvas.parentElement.clientHeight;
-  const sx = (w / 2) + cam.x + (gx - gy) * (TILE_W * 0.56);
-  const sy = (h / 2) + cam.y + (gx + gy) * (TILE_H * 0.56);
-  return { sx, sy };
+  return {
+    sx: (w / 2) + cam.x + (gx - gy) * (TILE_W * 0.56),
+    sy: (h / 2) + cam.y + (gx + gy) * (TILE_H * 0.56)
+  };
 }
 
-function drawIsoDiamond(cx, cy, w, h, fill, stroke, lineWidth = 2) {
+function draw3DBlock(cx, cy, w, h, depth, topColor, leftColor, rightColor, strokeColor) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - h / 2 + depth + 4);
+  ctx.lineTo(cx + w / 2 + 3, cy + depth + 4);
+  ctx.lineTo(cx, cy + h / 2 + depth + 4);
+  ctx.lineTo(cx - w / 2 - 3, cy + depth + 4);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(25, 45, 12, 0.25)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2, cy);
+  ctx.lineTo(cx, cy + h / 2);
+  ctx.lineTo(cx, cy + h / 2 + depth);
+  ctx.lineTo(cx - w / 2, cy + depth);
+  ctx.closePath();
+  ctx.fillStyle = leftColor;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + w / 2, cy);
+  ctx.lineTo(cx, cy + h / 2);
+  ctx.lineTo(cx, cy + h / 2 + depth);
+  ctx.lineTo(cx + w / 2, cy + depth);
+  ctx.closePath();
+  ctx.fillStyle = rightColor;
+  ctx.fill();
+
   ctx.beginPath();
   ctx.moveTo(cx, cy - h / 2);
   ctx.lineTo(cx + w / 2, cy);
   ctx.lineTo(cx, cy + h / 2);
   ctx.lineTo(cx - w / 2, cy);
   ctx.closePath();
-  ctx.fillStyle = fill;
+  ctx.fillStyle = topColor;
   ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lineWidth;
+  if (strokeColor) {
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
     ctx.stroke();
   }
 }
 
-function renderMap() {
+function draw3DBarn(cx, cy) {
+  draw3DBlock(cx, cy - 16, 76, 40, 34, '#b91c1c', '#dc2626', '#991b1b', '#7f1d1d');
+  ctx.beginPath();
+  ctx.moveTo(cx - 42, cy - 16);
+  ctx.lineTo(cx - 24, cy - 42);
+  ctx.lineTo(cx + 14, cy - 60);
+  ctx.lineTo(cx + 42, cy - 26);
+  ctx.lineTo(cx, cy + 4);
+  ctx.closePath();
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+  ctx.strokeStyle = '#fef2f2';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = '#fffbeb';
+  ctx.beginPath();
+  ctx.moveTo(cx - 26, cy + 4);
+  ctx.lineTo(cx - 10, cy + 12);
+  ctx.lineTo(cx - 10, cy + 32);
+  ctx.lineTo(cx - 26, cy + 24);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function draw3DWindmill(cx, cy, t) {
+  draw3DBlock(cx, cy - 10, 44, 24, 48, '#d97706', '#b45309', '#78350f', '#451a03');
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath();
+  ctx.arc(cx, cy - 14, 18, Math.PI, 0);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx + 6, cy - 12);
+  ctx.rotate(t * 0.0015);
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-3, 0, 6, 36);
+    ctx.strokeRect(-3, 0, 6, 36);
+  }
+  ctx.restore();
+}
+
+function draw3DTree(cx, cy) {
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(cx - 4, cy - 14, 8, 18);
+  const puffs = [
+    { dx: -10, dy: -18, r: 14, col: '#15803d' },
+    { dx: 10, dy: -18, r: 14, col: '#166534' },
+    { dx: 0, dy: -28, r: 17, col: '#22c55e' },
+    { dx: -4, dy: -31, r: 9, col: '#4ade80' }
+  ];
+  puffs.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(cx + p.dx, cy + p.dy, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.col;
+    ctx.fill();
+  });
+}
+function draw3DCrop(cx, cy, type, prog, t) {
+  const sway = Math.sin(t * 0.004 + cx) * 2;
+  if (prog < 1) {
+    const h = 8 + prog * 14;
+    [-16, 0, 16].forEach(ox => {
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + ox, cy + 2);
+      ctx.quadraticCurveTo(cx + ox + sway, cy - h / 2, cx + ox - 5, cy - h);
+      ctx.stroke();
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.ellipse(cx + ox + 4, cy - h + 3, 5, 2.5, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    return;
+  }
+
+  if (type === 'wheat') {
+    for (let i = -22; i <= 22; i += 11) {
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx + i, cy + 4);
+      ctx.lineTo(cx + i + sway, cy - 22);
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(cx + i + sway, cy - 22, 4.5, 9, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  } else if (type === 'berry') {
+    [[-16, -2], [16, -2], [0, -10], [0, 6]].forEach(([ox, oy]) => {
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(cx + ox - 3, cy + oy - 2, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + ox + 4, cy + oy + 1, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fecaca';
+      ctx.beginPath(); ctx.arc(cx + ox - 4, cy + oy - 3, 1.5, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (type === 'pumpkin') {
+    [[-14, 0], [14, 0], [0, -8]].forEach(([ox, oy]) => {
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(cx + ox - 1.5, cy + oy - 11, 3, 4);
+    });
+  } else {
+    draw3DTree(cx, cy + 4);
+    [[-8, -22], [7, -20], [0, -30]].forEach(([ax, ay]) => {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(cx + ax, cy + ay, 4, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+
+function renderMap(t = 0) {
   const w = canvas.parentElement.clientWidth;
   const h = canvas.parentElement.clientHeight;
   ctx.clearRect(0, 0, w, h);
 
-  // Large Meadow Background Grid
-  for (let gx = -5; gx <= 5; gx++) {
-    for (let gy = -5; gy <= 5; gy++) {
+  const islandCenter = isoToScreen(0.4, 0.4);
+  draw3DBlock(islandCenter.sx, islandCenter.sy + 14, 520, 275, 26, '#74c641', '#5ca632', '#468524', '#86efac');
+
+  for (let gx = -2; gx <= 3; gx++) {
+    for (let gy = -2; gy <= 3; gy++) {
       const { sx, sy } = isoToScreen(gx, gy);
-      if (sx < -120 || sx > w + 120 || sy < -80 || sy > h + 80) continue;
-      const shade = (gx + gy) % 2 === 0 ? '#79c943' : '#71bf3d';
-      drawIsoDiamond(sx, sy, TILE_W + 10, TILE_H + 6, shade, 'rgba(255,255,255,0.08)', 1);
+      const shade = (gx + gy) % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.03)';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - TILE_H / 2);
+      ctx.lineTo(sx + TILE_W / 2, sy);
+      ctx.lineTo(sx, sy + TILE_H / 2);
+      ctx.lineTo(sx - TILE_W / 2, sy);
+      ctx.closePath();
+      ctx.fillStyle = shade;
+      ctx.fill();
     }
   }
 
-  // Decorative Hay Day Props on Map Edges
-  const props = [
-    { gx: -2.2, gy: -0.5, emoji: '🏚️', label: 'Silo' },
-    { gx: -1.8, gy: 1.8, emoji: '🪣', label: 'Well' },
-    { gx: 2.4, gy: -1.1, emoji: '🌲', label: '' },
-    { gx: 1.5, gy: 2.3, emoji: '🌻', label: '' },
-    { gx: -0.5, gy: -2.2, emoji: '🚜', label: '' }
-  ];
-  props.forEach(p => {
-    const { sx, sy } = isoToScreen(p.gx, p.gy);
-    ctx.font = '32px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(p.emoji, sx, sy + 6);
-  });
+  const barnPos = isoToScreen(-1.6, -1.3);
+  draw3DBarn(barnPos.sx, barnPos.sy);
 
-  // Sort plots back-to-front for proper isometric overlap
+  const millPos = isoToScreen(2.2, -1.4);
+  draw3DWindmill(millPos.sx, millPos.sy, t);
+
+  const tree1 = isoToScreen(-2.1, 1.4);
+  draw3DTree(tree1.sx, tree1.sy);
+
   const sortedPlots = [...state.farm.plots].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
   const seed = getCurrentSeed();
   let readyCount = 0;
@@ -161,7 +308,7 @@ function renderMap() {
     plot._sx = sx; plot._sy = sy;
 
     if (!plot.unlocked) {
-      drawIsoDiamond(sx, sy, TILE_W, TILE_H, 'rgba(101, 163, 13, 0.55)', '#d97706', 2);
+      draw3DBlock(sx, sy, TILE_W - 6, TILE_H - 4, 8, 'rgba(132, 204, 22, 0.65)', '#4d7c0f', '#3f6212', '#d97706');
       ctx.font = 'bold 12px Plus Jakarta Sans';
       ctx.fillStyle = '#fef3c7';
       ctx.textAlign = 'center';
@@ -173,52 +320,55 @@ function renderMap() {
     const isReady = prog >= 1;
     if (isReady) readyCount++;
 
-    // Rich Soil Plot + Wooden Border
-    drawIsoDiamond(sx, sy + 4, TILE_W, TILE_H, '#5c3a18', null);
-    drawIsoDiamond(sx, sy, TILE_W, TILE_H, isReady ? '#854d0e' : '#78350f', isReady ? '#facc15' : '#c59b5f', isReady ? 3 : 2);
+    draw3DBlock(
+      sx, sy, TILE_W - 4, TILE_H - 2, 10,
+      isReady ? '#92400e' : '#78350f',
+      '#5c280b',
+      '#451a03',
+      isReady ? '#facc15' : '#d97706'
+    );
 
-    ctx.textAlign = 'center';
     if (!plot.plantedAt) {
       ctx.font = 'bold 11px Plus Jakarta Sans';
       ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
       ctx.fillText('+ PLANT', sx, sy + 4);
-    } else if (isReady) {
-      ctx.font = '30px sans-serif';
-      ctx.fillText(seed.icon, sx, sy + 2);
-      // Floating Trophy Badge
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.roundRect(sx - 24, sy - 34, 48, 18, 9); ctx.fill();
-      ctx.fillStyle = '#78350f';
-      ctx.font = 'bold 10px Plus Jakarta Sans';
-      ctx.fillText(`+${seed.yield} 🏆`, sx, sy - 21);
     } else {
-      ctx.font = '22px sans-serif';
-      ctx.fillText(prog < 0.5 ? '🌱' : '🌿', sx, sy + 2);
-      // Progress pill
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.roundRect(sx - 20, sy + 11, 40, 6, 3); ctx.fill();
-      ctx.fillStyle = '#4ade80';
-      ctx.beginPath(); ctx.roundRect(sx - 20, sy + 11, 40 * prog, 6, 3); ctx.fill();
+      draw3DCrop(sx, sy, seed.type, prog, t);
+      if (isReady) {
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(sx - 25, sy - 42, 50, 19, 9); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.font = 'bold 10.5px Plus Jakarta Sans';
+        ctx.textAlign = 'center';
+        ctx.fillText(`+${seed.yield} 🏆`, sx, sy - 29);
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 12, 40, 6, 3); ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 12, 40 * prog, 6, 3); ctx.fill();
+      }
     }
   });
+
+  const tree2 = isoToScreen(2.1, 1.8);
+  draw3DTree(tree2.sx, tree2.sy);
 
   document.getElementById('readyHarvestCount').textContent = readyCount;
   requestAnimationFrame(renderMap);
 }
 requestAnimationFrame(renderMap);
 
-// Touch & Mouse Drag Panning + Plot Tap Detection
 const viewport = document.getElementById('mapViewport');
-function onPointerDown(x, y) {
-  cam.dragging = true; cam.moved = false;
-  cam.startX = x - cam.x; cam.startY = y - cam.y;
-}
+function onPointerDown(x, y) { cam.dragging = true; cam.moved = false; cam.startX = x - cam.x; cam.startY = y - cam.y; }
 function onPointerMove(x, y) {
   if (!cam.dragging) return;
   const nx = x - cam.startX, ny = y - cam.startY;
   if (Math.abs(nx - cam.x) > 5 || Math.abs(ny - cam.y) > 5) cam.moved = true;
-  cam.x = Math.max(-220, Math.min(220, nx));
-  cam.y = Math.max(-160, Math.min(180, ny));
+  cam.x = Math.max(-180, Math.min(180, nx));
+  cam.y = Math.max(-110, Math.min(150, ny));
 }
 function onPointerUp(clientX, clientY) {
   if (!cam.dragging) return;
@@ -232,24 +382,17 @@ function onPointerUp(clientX, clientY) {
 viewport.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
 window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
 window.addEventListener('mouseup', e => onPointerUp(e.clientX, e.clientY));
-
-viewport.addEventListener('touchstart', e => {
-  const t = e.touches[0]; onPointerDown(t.clientX, t.clientY);
-}, { passive: true });
-viewport.addEventListener('touchmove', e => {
-  const t = e.touches[0]; onPointerMove(t.clientX, t.clientY);
-}, { passive: true });
-viewport.addEventListener('touchend', e => {
-  const t = e.changedTouches[0]; onPointerUp(t.clientX, t.clientY);
-});
+viewport.addEventListener('touchstart', e => { const t = e.touches[0]; onPointerDown(t.clientX, t.clientY); }, { passive: true });
+viewport.addEventListener('touchmove', e => { const t = e.touches[0]; onPointerMove(t.clientX, t.clientY); }, { passive: true });
+viewport.addEventListener('touchend', e => { const t = e.changedTouches[0]; onPointerUp(t.clientX, t.clientY); });
 
 function handleMapTap(tx, ty) {
   for (const plot of state.farm.plots) {
-    if (Math.abs(tx - plot._sx) < TILE_W * 0.45 && Math.abs(ty - plot._sy) < TILE_H * 0.55) {
+    if (Math.abs(tx - plot._sx) < TILE_W * 0.45 && Math.abs(ty - plot._sy) < TILE_H * 0.6) {
       if (!plot.unlocked) {
         if (state.balance < plot.cost) {
           switchTab('wallet');
-          return tg?.showAlert?.(`Need 💎 ${plot.cost} to unlock this VIP farm plot!`);
+          return tg?.showAlert?.(`Need 💎 ${plot.cost} to unlock this VIP 3D farm plot!`);
         }
         state.balance -= plot.cost;
         plot.unlocked = true;
@@ -258,7 +401,6 @@ function handleMapTap(tx, ty) {
         tg?.HapticFeedback?.notificationOccurred?.('success');
         return;
       }
-
       const prog = getPlotProgress(plot);
       if (!plot.plantedAt) {
         plot.plantedAt = Date.now();
@@ -267,12 +409,11 @@ function handleMapTap(tx, ty) {
       } else if (prog >= 1) {
         const seed = getCurrentSeed();
         state.trophies += seed.yield;
-        plot.plantedAt = Date.now(); // Auto-replant!
+        plot.plantedAt = Date.now();
         saveFarm(); syncUI();
         tg?.HapticFeedback?.notificationOccurred?.('success');
       } else {
-        // Gentle tap speeds growth slightly
-        plot.plantedAt -= 2000;
+        plot.plantedAt -= 2500;
         saveFarm();
         tg?.HapticFeedback?.impactOccurred?.('light');
       }
@@ -311,15 +452,14 @@ function updateWaterHUD() {
 }
 setInterval(updateWaterHUD, 2000);
 
-/* ================= UPGRADES TAB ================= */
 function renderUpgrades() {
-  const seed = getCurrentSeed();
   const nextSeed = SEED_TYPES[state.farm.seedLv];
   const lockedCount = state.farm.plots.filter(p => !p.unlocked).length;
+  const icons = { wheat: '🌾', berry: '🍓', pumpkin: '🎃', tree: '🍎' };
 
   const list = [
     {
-      key: 'seedLv', icon: nextSeed ? nextSeed.icon : '👑',
+      key: 'seedLv', icon: nextSeed ? icons[nextSeed.type] : '👑',
       name: nextSeed ? `Unlock ${nextSeed.name}` : 'Max Seed Unlocked',
       lv: state.farm.seedLv,
       desc: nextSeed ? `Increases harvest yield to +${nextSeed.yield} 🏆 per plot` : 'Highest yield active',
@@ -333,7 +473,7 @@ function renderUpgrades() {
       costType: 'diamonds', cost: state.farm.fertilizerLv * 2, maxed: false
     },
     {
-      key: 'unlockNextPlot', icon: '🚜', name: 'Expand Farm Land',
+      key: 'unlockNextPlot', icon: '🚜', name: 'Expand 3D Land',
       lv: 9 - lockedCount, desc: lockedCount > 0 ? `Unlock next plot (${lockedCount} locked on map)` : 'All 9 plots unlocked!',
       costType: 'diamonds',
       cost: lockedCount > 0 ? state.farm.plots.find(p => !p.unlocked).cost : 0,
@@ -369,7 +509,6 @@ function buyFarmUpgrade(key, costType, cost) {
     }
     state.balance -= cost;
   }
-
   if (key === 'unlockNextPlot') {
     const nextPlot = state.farm.plots.find(p => !p.unlocked);
     if (nextPlot) { nextPlot.unlocked = true; nextPlot.plantedAt = Date.now(); }
@@ -380,7 +519,6 @@ function buyFarmUpgrade(key, costType, cost) {
   tg?.HapticFeedback?.notificationOccurred?.('success');
 }
 
-/* ================= GIFT SHOWCASE, TIMER & ADMIN ================= */
 function renderGiftShowcase() {
   document.getElementById('seasonBadge').textContent = `SEASON ${giftConfig.season || 1}`;
   document.getElementById('giftName').textContent = giftConfig.title;
