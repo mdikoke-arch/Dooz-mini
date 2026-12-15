@@ -6,11 +6,10 @@
   <title>VeloValley — Pixel Harvest Cup</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- PIXEL WOOD HEADER -->
     <header class="pixel-header">
       <div class="brand">
         <div class="brand-logo">🌻</div>
@@ -29,7 +28,6 @@
       </div>
     </header>
 
-    <!-- TAB 1: STARDEW PIXEL FARM VIEW -->
     <main id="farmView" class="view active">
       <section class="prize-banner">
         <button id="adminEditGiftBtn" class="admin-pencil-btn hidden" onclick="openAdminGiftModal()">✏️</button>
@@ -50,7 +48,6 @@
         </div>
       </section>
 
-      <!-- PANNABLE PIXEL VALLEY MAP -->
       <div class="map-viewport" id="mapViewport">
         <canvas id="farmCanvas"></canvas>
         <div class="map-hud-top">
@@ -61,7 +58,6 @@
         <div class="drag-hint">👆 Drag map to explore Pixel Valley & VIP plots</div>
       </div>
 
-      <!-- RETRO PIXEL ACTION BUTTONS -->
       <div class="farm-controls">
         <button class="harvest-cta" onclick="harvestAllReady()">
           🌾 HARVEST ALL (<span id="readyHarvestCount">0</span> READY)
@@ -73,7 +69,6 @@
       </div>
     </main>
 
-    <!-- TAB 2: FARM UPGRADES (RESETS WEEKLY) -->
     <section id="upgradesView" class="view hidden">
       <div class="section-title">
         <h2>Valley Upgrades</h2>
@@ -85,7 +80,6 @@
       <div class="upgrades-list" id="upgradesList"></div>
     </section>
 
-    <!-- TAB 3: WEEKLY LEADERBOARD -->
     <section id="ranksView" class="view hidden">
       <div class="section-title">
         <h2>Valley Leaderboard</h2>
@@ -97,7 +91,6 @@
       <div id="leaderboardList" class="leaderboard-list"></div>
     </section>
 
-    <!-- TAB 4: DIAMOND SHOP -->
     <section id="walletView" class="view hidden">
       <div class="wallet-hero">
         <span class="w-label">YOUR DIAMOND BALANCE</span>
@@ -132,7 +125,6 @@
       </div>
     </section>
 
-    <!-- ADMIN GIFT & SEASON EDITOR MODAL -->
     <div id="adminGiftModal" class="modal-backdrop hidden">
       <div class="glass-modal">
         <div class="modal-top">
@@ -168,7 +160,6 @@
       </div>
     </div>
 
-    <!-- PAYMENT MODAL -->
     <div id="payModal" class="modal-backdrop hidden">
       <div class="glass-modal">
         <div class="modal-top">
@@ -187,7 +178,6 @@
       </div>
     </div>
 
-    <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="nav-farm" onclick="switchTab('farm')"><span class="nav-icon">🌾</span><span>Valley</span></button>
       <button class="nav-item" id="nav-upgrades" onclick="switchTab('upgrades')"><span class="nav-icon">⚡</span><span>Upgrades</span></button>
@@ -195,6 +185,7 @@
       <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">💎</span><span>Shop</span></button>
     </nav>
   </div>
-  <script src="app.js?v=12"></script>
+  <script src="sprites.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

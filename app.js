@@ -3,8 +3,8 @@ const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor('#5da632');
-  tg.setBackgroundColor('#5da632');
+  tg.setHeaderColor('#64ad3e');
+  tg.setBackgroundColor('#64ad3e');
 }
 
 const currentTgUser = tg?.initDataUnsafe?.user;
@@ -32,15 +32,15 @@ const defaultFarm = () => ({
   fertilizerLv: 1,
   wateredUntil: Date.now() + 3600000,
   plots: [
-    { id: 0, gx: 0, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 25000 },
-    { id: 1, gx: 1, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 15000 },
-    { id: 2, gx: 0, gy: 1, unlocked: true, cost: 0, plantedAt: Date.now() - 5000 },
-    { id: 3, gx: 1, gy: 1, unlocked: false, cost: 2, plantedAt: 0 },
-    { id: 4, gx: -1, gy: 0, unlocked: false, cost: 3, plantedAt: 0 },
-    { id: 5, gx: -1, gy: 1, unlocked: false, cost: 4, plantedAt: 0 },
-    { id: 6, gx: 2, gy: 0, unlocked: false, cost: 5, plantedAt: 0 },
-    { id: 7, gx: 2, gy: 1, unlocked: false, cost: 6, plantedAt: 0 },
-    { id: 8, gx: 0, gy: -1, unlocked: false, cost: 8, plantedAt: 0 }
+    { id: 0, gx: -1, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 25000 },
+    { id: 1, gx: 0, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 15000 },
+    { id: 2, gx: -1, gy: 1, unlocked: true, cost: 0, plantedAt: Date.now() - 5000 },
+    { id: 3, gx: 1, gy: 0, unlocked: false, cost: 2, plantedAt: 0 },
+    { id: 4, gx: 0, gy: 1, unlocked: false, cost: 5, plantedAt: 0 },
+    { id: 5, gx: 1, gy: 1, unlocked: false, cost: 5, plantedAt: 0 },
+    { id: 6, gx: -1, gy: 2, unlocked: false, cost: 4, plantedAt: 0 },
+    { id: 7, gx: 0, gy: 2, unlocked: false, cost: 5, plantedAt: 0 },
+    { id: 8, gx: 1, gy: 2, unlocked: false, cost: 6, plantedAt: 0 }
   ]
 });
 
@@ -71,12 +71,10 @@ function getPlotProgress(plot) {
   return Math.min(1, (Date.now() - plot.plantedAt) / effectiveGrowMs);
 }
 
-/* ================= 16-BIT STARDEW PIXEL RENDERER ================= */
 const canvas = document.getElementById('farmCanvas');
 const ctx = canvas.getContext('2d');
-let cam = { x: 0, y: 15, dragging: false, startX: 0, startY: 0, moved: false };
-const TILE = 84; // Crisp square pixel tiles (Top-down 3/4 Stardew perspective)
-const PX = 4;    // Pixel block size
+let cam = { x: 0, y: -10, dragging: false, startX: 0, startY: 0, moved: false };
+const TILE = 88;
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -88,7 +86,7 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function recenterCamera() {
-  cam.x = 0; cam.y = 15;
+  cam.x = 0; cam.y = -10;
   tg?.HapticFeedback?.impactOccurred?.('light');
 }
 
@@ -97,91 +95,27 @@ function pxRect(x, y, w, h, color) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-// Draw Stardew-style Wooden Cabin at Top-Left
-function drawPixelCabin(cx, cy) {
-  // Shadow
-  pxRect(cx - 44, cy + 28, 88, 12, 'rgba(30, 50, 15, 0.35)');
-  // Stone Foundation
-  pxRect(cx - 40, cy + 16, 80, 16, '#78716c');
-  pxRect(cx - 40, cy + 16, 80, 4, '#a8a29e');
-  // Log Cabin Walls
-  pxRect(cx - 38, cy - 16, 76, 32, '#b45309');
-  for (let y = -12; y < 16; y += 8) pxRect(cx - 38, cy + y, 76, 3, '#78350f');
-  // Door
-  pxRect(cx - 10, cy - 4, 20, 24, '#451a03');
-  pxRect(cx - 6, cy, 12, 20, '#92400e');
-  pxRect(cx + 2, cy + 10, 3, 3, '#facc15');
-  // Pixel Windows
-  [cx - 28, cx + 16].forEach(wx => {
-    pxRect(wx, cy - 6, 12, 12, '#451a03');
-    pxRect(wx + 2, cy - 4, 8, 8, '#7dd3fc');
-    pxRect(wx + 5, cy - 4, 2, 8, '#451a03');
-    pxRect(wx + 2, cy - 1, 8, 2, '#451a03');
-  });
-  // Terracotta Pixel Shingle Roof
-  for (let row = 0; row < 6; row++) {
-    const rw = 92 - row * 12;
-    const col = row % 2 === 0 ? '#dc2626' : '#b91c1c';
-    pxRect(cx - rw / 2, cy - 22 - row * 6, rw, 7, col);
+function drawWoodenFence(x, y, w, h) {
+  pxRect(x, y, w, 5, '#b56e35');
+  pxRect(x, y + 5, w, 2, '#592e10');
+  pxRect(x, y + h - 7, w, 5, '#b56e35');
+  pxRect(x, y + h - 2, w, 2, '#592e10');
+  for (let px = x; px <= x + w - 6; px += 22) {
+    pxRect(px, y - 4, 6, h + 6, '#854b1e');
+    pxRect(px + 1, y - 3, 4, 3, '#d48b22');
   }
-  // Chimney
-  pxRect(cx + 20, cy - 58, 12, 18, '#78716c');
-  pxRect(cx + 18, cy - 60, 16, 4, '#57534e');
 }
 
-// Draw Pixel Scarecrow
-function drawPixelScarecrow(cx, cy) {
-  pxRect(cx - 2, cy - 24, 4, 34, '#78350f'); // Post
-  pxRect(cx - 14, cy - 12, 28, 4, '#78350f'); // Arms
-  pxRect(cx - 8, cy - 14, 16, 16, '#2563eb'); // Blue Shirt
-  pxRect(cx - 6, cy - 26, 12, 10, '#fde047'); // Pumpkin Head
-  pxRect(cx - 10, cy - 30, 20, 4, '#d97706'); // Straw Hat Brim
-  pxRect(cx - 6, cy - 36, 12, 6, '#f59e0b');  // Hat Top
+function drawScarecrow(cx, cy) {
+  pxRect(cx - 2, cy - 18, 4, 30, '#592e10');
+  pxRect(cx - 12, cy - 8, 24, 4, '#854b1e');
+  pxRect(cx - 7, cy - 10, 14, 14, '#2563eb');
+  pxRect(cx - 5, cy - 20, 10, 9, '#fde047');
+  pxRect(cx - 10, cy - 23, 20, 3, '#d97706');
+  pxRect(cx - 6, cy - 28, 12, 5, '#f59e0b');
 }
 
-// Draw Pixel Crops Inside Tilled Soil Plot
-function drawPixelCrop(cx, cy, type, prog, t) {
-  const bob = Math.sin(t * 0.005 + cx) > 0 ? 0 : 2;
-  const spots = [[-18, -14], [6, -14], [-18, 8], [6, 8]];
-
-  spots.forEach(([ox, oy]) => {
-    const x = cx + ox;
-    const y = cy + oy;
-    if (prog < 0.4) {
-      // Tiny Pixel Seeds/Sprouts
-      pxRect(x + 4, y + 6, 4, 6, '#4ade80');
-      pxRect(x + 2, y + 4, 4, 4, '#22c55e');
-    } else if (prog < 1) {
-      // Growing Pixel Leafy Plant
-      pxRect(x + 4, y, 4, 12, '#16a34a');
-      pxRect(x, y + 2, 12, 4, '#4ade80');
-      pxRect(x + 2, y - 4, 8, 4, '#22c55e');
-    } else {
-      // Ripe 16-Bit Pixel Crop!
-      if (type === 'wheat') {
-        pxRect(x + 4, y - 6 + bob, 4, 18, '#ca8a04');
-        pxRect(x + 2, y - 10 + bob, 8, 10, '#facc15');
-        pxRect(x + 4, y - 14 + bob, 4, 4, '#fef08a');
-      } else if (type === 'berry') {
-        pxRect(x, y - 2, 14, 12, '#15803d');
-        pxRect(x + 2, y - 4, 10, 4, '#22c55e');
-        pxRect(x + 2, y + 2, 4, 4, '#ef4444');
-        pxRect(x + 8, y + 4, 4, 4, '#ef4444');
-        pxRect(x + 5, y - 2, 4, 4, '#f87171');
-      } else if (type === 'pumpkin') {
-        pxRect(x, y - 2, 14, 12, '#ea580c');
-        pxRect(x + 4, y - 2, 6, 12, '#fb923c');
-        pxRect(x + 5, y - 6, 4, 4, '#16a34a');
-      } else {
-        // Glowing Stardew Ancient Fruit
-        pxRect(x + 4, y - 4, 4, 16, '#15803d');
-        pxRect(x + 1, y - 10 + bob, 10, 10, '#38bdf8');
-        pxRect(x + 3, y - 8 + bob, 4, 4, '#bae6fd');
-      }
-    }
-  });
-}
-function renderMap(t = 0) {
+function renderMap() {
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
@@ -189,40 +123,40 @@ function renderMap(t = 0) {
   const originX = Math.round(w / 2 + cam.x - TILE / 2);
   const originY = Math.round(h / 2 + cam.y - TILE / 2);
 
-  // Pixel Meadow Tiles + Dirt Path
   for (let gx = -4; gx <= 4; gx++) {
     for (let gy = -4; gy <= 4; gy++) {
       const sx = originX + gx * TILE;
       const sy = originY + gy * TILE;
       if (sx < -TILE || sx > w + TILE || sy < -TILE || sy > h + TILE) continue;
-
-      const baseCol = (gx + gy) % 2 === 0 ? '#74c043' : '#6ab04c';
-      pxRect(sx, sy, TILE, TILE, baseCol);
-
-      // Pixel Grass Tufts & Wildflowers
-      if ((gx * 7 + gy * 3) % 3 === 0) {
-        pxRect(sx + 14, sy + 18, 4, 8, '#4d922b');
-        pxRect(sx + 18, sy + 20, 4, 6, '#4d922b');
+      pxRect(sx, sy, TILE, TILE, (gx + gy) % 2 === 0 ? '#73bd48' : '#69b340');
+      if ((gx * 5 + gy * 3) % 3 === 0) {
+        pxRect(sx + 16, sy + 20, 4, 6, '#488c27');
+        pxRect(sx + 20, sy + 22, 4, 4, '#488c27');
       }
-      if ((gx + gy * 5) % 4 === 0) {
-        pxRect(sx + 56, sy + 52, 6, 6, '#fde047');
-        pxRect(sx + 58, sy + 54, 2, 2, '#b45309');
+      if ((gx + gy * 7) % 4 === 0) {
+        pxRect(sx + 58, sy + 50, 5, 5, '#fef08a');
+        pxRect(sx + 60, sy + 52, 2, 2, '#b45309');
       }
     }
   }
 
-  // Pixel Dirt Road in front of Cabin
   for (let px = -3; px <= 3; px++) {
-    pxRect(originX + px * TILE, originY - TILE + 24, TILE, 36, '#d6a36c');
-    pxRect(originX + px * TILE, originY - TILE + 24, TILE, 4, '#b8824a');
-    pxRect(originX + px * TILE, originY - TILE + 56, TILE, 4, '#b8824a');
+    pxRect(originX + px * TILE, originY - TILE + 30, TILE, 34, '#d9a773');
+    pxRect(originX + px * TILE, originY - TILE + 30, TILE, 3, '#b8824a');
+    pxRect(originX + px * TILE, originY - TILE + 61, TILE, 3, '#b8824a');
   }
+  pxRect(originX + 12, originY - TILE - 10, 34, 45, '#d9a773');
 
-  // Stardew Cabin & Scarecrow
-  drawPixelCabin(originX - TILE * 0.8, originY - TILE * 1.25);
-  drawPixelScarecrow(originX + TILE * 2.1, originY - TILE * 1.1);
+  drawWoodenFence(originX + TILE * 0.9, originY - TILE * 1.45, 130, 22);
+  ctx.drawImage(PIXEL_SPRITES.cabin, originX - 38, originY - TILE * 1.75);
+  pxRect(originX + 66, originY - TILE * 1.05, 4, 14, '#592e10');
+  pxRect(originX + 62, originY - TILE * 1.15, 12, 8, '#64748b');
+  drawScarecrow(originX + TILE * 1.65, originY - TILE * 1.05);
 
-  // Render Pixel Farm Plots
+  [[-2.2, -1.4], [-2.3, 0.4], [-2.2, 1.9], [2.3, -1.3], [2.4, 0.8], [2.2, 2.1]].forEach(([tx, ty]) => {
+    ctx.drawImage(PIXEL_SPRITES.tree, originX + tx * TILE, originY + ty * TILE);
+  });
+
   const seed = getCurrentSeed();
   let readyCount = 0;
 
@@ -233,15 +167,13 @@ function renderMap(t = 0) {
     plot._sx = sx; plot._sy = sy; plot._size = size;
 
     if (!plot.unlocked) {
-      // Overgrown Grass + Wooden Fence + Diamond Lock
-      pxRect(sx, sy, size, size, '#5a9c38');
-      ctx.strokeStyle = '#783f16';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(sx, sy, size, size);
-
-      pxRect(sx + 8, sy + size / 2 - 11, size - 16, 22, '#3b1e08');
+      drawWoodenFence(sx + 2, sy + 2, size - 4, size - 4);
+      pxRect(sx + 10, sy + size / 2 - 11, size - 20, 22, '#fff9e6');
+      ctx.strokeStyle = '#593114';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx + 10, sy + size / 2 - 11, size - 20, 22);
       ctx.font = 'bold 11px Plus Jakarta Sans';
-      ctx.fillStyle = '#fde047';
+      ctx.fillStyle = '#361b08';
       ctx.textAlign = 'center';
       ctx.fillText(`🔒 💎${plot.cost}`, sx + size / 2, sy + size / 2 + 4);
       return;
@@ -251,14 +183,12 @@ function renderMap(t = 0) {
     const isReady = prog >= 1;
     if (isReady) readyCount++;
 
-    // Stardew Tilled Soil Tile with Furrows
     const isWatered = Date.now() < state.farm.wateredUntil;
     pxRect(sx, sy, size, size, isWatered ? '#5c3114' : '#854d27');
     for (let r = 8; r < size - 8; r += 12) {
-      pxRect(sx + 6, sy + r, size - 12, 5, isWatered ? '#42200a' : '#693919');
+      pxRect(sx + 6, sy + r, size - 12, 4, isWatered ? '#42200a' : '#693919');
     }
-    // Pixel Wooden Fence Border
-    ctx.strokeStyle = isReady ? '#facc15' : '#a16207';
+    ctx.strokeStyle = isReady ? '#facc15' : '#592e10';
     ctx.lineWidth = isReady ? 3 : 2;
     ctx.strokeRect(sx, sy, size, size);
 
@@ -268,16 +198,20 @@ function renderMap(t = 0) {
       ctx.textAlign = 'center';
       ctx.fillText('+ PLANT', sx + size / 2, sy + size / 2 + 4);
     } else {
-      drawPixelCrop(sx + size / 2, sy + size / 2, seed.type, prog, t);
+      const spriteImg = isReady ? PIXEL_SPRITES[seed.type] : PIXEL_SPRITES.sprout;
+      [[8, 6], [36, 6], [8, 34], [36, 34]].forEach(([ox, oy]) => {
+        ctx.drawImage(spriteImg, sx + ox, sy + oy, 30, 22);
+      });
+
       if (isReady) {
-        pxRect(sx + size / 2 - 24, sy - 12, 48, 16, '#fef08a');
-        ctx.strokeStyle = '#783f16';
+        pxRect(sx + size / 2 - 25, sy + size - 10, 50, 17, '#fef08a');
+        ctx.strokeStyle = '#593114';
         ctx.lineWidth = 2;
-        ctx.strokeRect(sx + size / 2 - 24, sy - 12, 48, 16);
-        ctx.fillStyle = '#3b1e08';
+        ctx.strokeRect(sx + size / 2 - 25, sy + size - 10, 50, 17);
+        ctx.fillStyle = '#361b08';
         ctx.font = 'bold 10px Plus Jakarta Sans';
         ctx.textAlign = 'center';
-        ctx.fillText(`+${seed.yield} 🏆`, sx + size / 2, sy);
+        ctx.fillText(`+${seed.yield} 🏆`, sx + size / 2, sy + size + 2);
       } else {
         pxRect(sx + 12, sy + size - 10, size - 24, 6, '#2b1304');
         pxRect(sx + 12, sy + size - 10, (size - 24) * prog, 6, '#4ade80');
@@ -289,15 +223,14 @@ function renderMap(t = 0) {
   requestAnimationFrame(renderMap);
 }
 requestAnimationFrame(renderMap);
-
 const viewport = document.getElementById('mapViewport');
 function onPointerDown(x, y) { cam.dragging = true; cam.moved = false; cam.startX = x - cam.x; cam.startY = y - cam.y; }
 function onPointerMove(x, y) {
   if (!cam.dragging) return;
   const nx = x - cam.startX, ny = y - cam.startY;
   if (Math.abs(nx - cam.x) > 5 || Math.abs(ny - cam.y) > 5) cam.moved = true;
-  cam.x = Math.max(-160, Math.min(160, nx));
-  cam.y = Math.max(-120, Math.min(140, ny));
+  cam.x = Math.max(-150, Math.min(150, nx));
+  cam.y = Math.max(-130, Math.min(130, ny));
 }
 function onPointerUp(clientX, clientY) {
   if (!cam.dragging) return;
