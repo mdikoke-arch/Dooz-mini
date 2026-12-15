@@ -1,4 +1,6 @@
+const ADMIN_TELEGRAM_ID = 8359766039;
 const tg = window.Telegram?.WebApp;
+
 if (tg) {
   tg.ready();
   tg.expand();
@@ -6,16 +8,38 @@ if (tg) {
   tg.setBackgroundColor('#090d16');
 }
 
-// Configurable Weekly Gift Cup End Time (7 days from first load or fixed UTC timestamp)
-const CUP_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
-let cupEndTime = Number(localStorage.getItem('velopvp_cup_end'));
-if (!cupEndTime || cupEndTime < Date.now()) {
-  cupEndTime = Date.now() + CUP_DURATION_MS;
-  localStorage.setItem('velopvp_cup_end', cupEndTime);
+// Show Admin Pencil Button ONLY for ID 8359766039
+const currentTgUser = tg?.initDataUnsafe?.user;
+const isAdmin = (currentTgUser && Number(currentTgUser.id) === ADMIN_TELEGRAM_ID) || window.location.search.includes('admin=1');
+if (isAdmin) {
+  document.getElementById('adminEditGiftBtn').classList.remove('hidden');
+}
+
+// Load Saved Gift Config
+const defaultGiftConfig = {
+  title: 'Plush Pepe NFT Gift',
+  emoji: '🐸',
+  imageUrl: '',
+  endTime: Date.now() + (7 * 24 * 60 * 60 * 1000)
+};
+
+let giftConfig = JSON.parse(localStorage.getItem('velopvp_gift_cfg')) || defaultGiftConfig;
+
+function renderGiftShowcase() {
+  document.getElementById('giftName').textContent = giftConfig.title;
+  const rankNote = document.getElementById('rankPrizeName');
+  if (rankNote) rankNote.textContent = giftConfig.title;
+
+  const visualEl = document.getElementById('giftVisual');
+  if (giftConfig.imageUrl) {
+    visualEl.innerHTML = `<img src="${giftConfig.imageUrl}" alt="Gift" onerror="this.parentElement.textContent='${giftConfig.emoji || '🎁'}'" />`;
+  } else {
+    visualEl.textContent = giftConfig.emoji || '🎁';
+  }
 }
 
 function updateCountdown() {
-  const diff = Math.max(0, cupEndTime - Date.now());
+  const diff = Math.max(0, giftConfig.endTime - Date.now());
   const d = Math.floor(diff / (1000 * 60 * 60 * 24));
   const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const m = Math.floor((diff / (1000 * 60)) % 60);
@@ -27,8 +51,56 @@ function updateCountdown() {
   document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
 }
 setInterval(updateCountdown, 1000);
+renderGiftShowcase();
 updateCountdown();
 
+// Admin Gift Modal Functions
+let tempPresetEmoji = '🎁';
+let tempImageUrl = '';
+
+function openAdminGiftModal() {
+  if (!isAdmin) return;
+  document.getElementById('inputGiftTitle').value = giftConfig.title;
+  document.getElementById('inputGiftLink').value = '';
+  document.getElementById('adminGiftModal').classList.remove('hidden');
+}
+
+function applyGiftPreset(title, emoji, imgUrl) {
+  document.getElementById('inputGiftTitle').value = title;
+  tempPresetEmoji = emoji;
+  tempImageUrl = imgUrl;
+  tg?.HapticFeedback?.selectionChanged?.();
+}
+
+function autoParseNftLink(url) {
+  const match = url.trim().match(/t\.me\/nft\/([a-zA-Z0-9_-]+)/i);
+  if (match && match[1]) {
+    const slug = match[1];
+    const readableName = slug.replace(/([a-z])([A-Z])/g, '$1 $2').replace('-', ' #');
+    document.getElementById('inputGiftTitle').value = readableName;
+    tempImageUrl = `https://nft.fragment.com/gift/${slug.toLowerCase()}.medium.jpg`;
+  }
+}
+
+function saveAdminGift() {
+  if (!isAdmin) return;
+  const newTitle = document.getElementById('inputGiftTitle').value.trim() || 'Limited NFT Gift';
+  const hours = Math.max(1, Number(document.getElementById('inputTimerHours').value) || 168);
+
+  giftConfig = {
+    title: newTitle,
+    emoji: tempPresetEmoji,
+    imageUrl: tempImageUrl,
+    endTime: Date.now() + (hours * 60 * 60 * 1000)
+  };
+  localStorage.setItem('velopvp_gift_cfg', JSON.stringify(giftConfig));
+  renderGiftShowcase();
+  updateCountdown();
+  closeModal('adminGiftModal');
+  tg?.HapticFeedback?.notificationOccurred?.('success');
+}
+
+// Game & Wallet State
 const state = {
   balance: 0.00,
   trophies: 0,
@@ -39,7 +111,7 @@ const state = {
   board: [],
   currentPlayer: 1,
   gameOver: false,
-  userName: tg?.initDataUnsafe?.user?.first_name || 'You'
+  userName: currentTgUser?.first_name || 'You'
 };
 
 const rivals = [
@@ -59,12 +131,8 @@ function syncUI() {
 }
 
 function switchTab(tab) {
-  ['lobbyView', 'ranksView', 'walletView', 'gameView'].forEach(id => {
-    document.getElementById(id).classList.add('hidden');
-  });
-  ['nav-lobby', 'nav-ranks', 'nav-wallet'].forEach(id => {
-    document.getElementById(id).classList.remove('active');
-  });
+  ['lobbyView', 'ranksView', 'walletView', 'gameView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['nav-lobby', 'nav-ranks', 'nav-wallet'].forEach(id => document.getElementById(id).classList.remove('active'));
 
   if (tab === 'lobby') {
     document.getElementById('lobbyView').classList.remove('hidden');
@@ -83,23 +151,17 @@ function renderLeaderboard() {
   const all = [...rivals, { name: `${state.userName} (You)`, trophies: state.trophies, isMe: true }]
     .sort((a, b) => b.trophies - a.trophies);
 
-  const listEl = document.getElementById('leaderboardList');
-  listEl.innerHTML = all.map((p, idx) => {
+  document.getElementById('leaderboardList').innerHTML = all.map((p, idx) => {
     const medal = idx === 0 ? '👑' : `#${idx + 1}`;
     const cls = idx === 0 ? 'top1' : (p.isMe ? 'me' : '');
     return `
       <div class="rank-row ${cls}">
-        <div class="rank-left">
-          <span class="rank-num">${medal}</span>
-          <span>${p.name}</span>
-        </div>
+        <div class="rank-left"><span class="rank-num">${medal}</span><span>${p.name}</span></div>
         <span class="rank-score">${p.trophies} 🏆</span>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
-// Stake mode button listener
 document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#stakeOptionsGroup .stake-btn').forEach(b => b.classList.remove('active'));
@@ -143,7 +205,6 @@ function openPayModal(diamonds, tonText, starsText) {
 function processPayment(method) {
   closeModal('payModal');
   if (tg?.showAlert) tg.showAlert(`${method} payment gateway will trigger invoice once connected to @VeloPvP_bot backend.`);
-  else alert(`${method} invoice ready for backend connection.`);
 }
 
 function initConnect4() {

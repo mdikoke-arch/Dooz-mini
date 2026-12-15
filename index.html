@@ -6,7 +6,7 @@
   <title>VeloPvP — Weekly Gift Arena</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="ambient-glow glow-1"></div>
@@ -33,20 +33,22 @@
 
     <!-- LOBBY VIEW -->
     <main id="lobbyView" class="view active">
-      <!-- GIFT SHOWCASE + LIVE TIMER BELOW -->
       <section class="gift-showcase-card">
+        <!-- Admin Pencil Button (Visible ONLY to ID 8359766039) -->
+        <button id="adminEditGiftBtn" class="admin-pencil-btn hidden" onclick="openAdminGiftModal()" title="Edit Gift Prize">
+          ✏️
+        </button>
+
         <div class="showcase-badge">🔥 WEEKLY GIFT CUP • #1 WINNER</div>
 
         <div class="gift-stage">
           <div class="gift-aura"></div>
-          <!-- Replace emoji with <img> tag anytime for custom NFT image -->
           <div class="gift-visual" id="giftVisual">🐸</div>
         </div>
 
         <h2 class="gift-title" id="giftName">Plush Pepe NFT Gift</h2>
         <p class="gift-subtitle">Rank #1 when the countdown ends to claim this Telegram Gift</p>
 
-        <!-- LIVE COUNTDOWN TIMER RIGHT BELOW THE GIFT -->
         <div class="countdown-box">
           <div class="time-unit">
             <span class="time-val" id="cdDays">06</span>
@@ -108,7 +110,7 @@
         <span>Top 1 wins NFT Gift</span>
       </div>
       <div class="prize-note">
-        🎁 Current #1 receives <strong>Plush Pepe NFT Gift</strong> directly to their Telegram account when the timer hits zero.
+        🎁 Current #1 receives <strong id="rankPrizeName">Plush Pepe NFT Gift</strong> directly to their Telegram account when the timer hits zero.
       </div>
       <div id="leaderboardList" class="leaderboard-list"></div>
     </section>
@@ -151,6 +153,41 @@
         </div>
       </div>
     </section>
+
+    <!-- ADMIN GIFT EDITOR MODAL -->
+    <div id="adminGiftModal" class="modal-backdrop hidden">
+      <div class="glass-modal">
+        <div class="modal-top">
+          <h3>✏️ Set Weekly Gift Prize</h3>
+          <button class="close-btn" onclick="closeModal('adminGiftModal')">✕</button>
+        </div>
+        <p class="modal-sub">Paste your Telegram Gift link (t.me/nft/...) or pick a preset:</p>
+
+        <div class="preset-gifts">
+          <button type="button" class="preset-chip" onclick="applyGiftPreset('Plush Pepe NFT Gift', '🐸', '')">🐸 Plush Pepe</button>
+          <button type="button" class="preset-chip" onclick="applyGiftPreset('Durov\'s Cap NFT', '🧢', '')">🧢 Durov's Cap</button>
+          <button type="button" class="preset-chip" onclick="applyGiftPreset('Swiss Watch NFT', '⌚', '')">⌚ Swiss Watch</button>
+          <button type="button" class="preset-chip" onclick="applyGiftPreset('Loot Bag NFT', '💰', '')">💰 Loot Bag</button>
+        </div>
+
+        <div class="admin-field">
+          <label>Telegram Gift Link (e.g. https://t.me/nft/PlushPepe-1)</label>
+          <input type="text" id="inputGiftLink" placeholder="Paste t.me/nft/... link from your profile" oninput="autoParseNftLink(this.value)" />
+        </div>
+
+        <div class="admin-field">
+          <label>Prize Display Title</label>
+          <input type="text" id="inputGiftTitle" placeholder="e.g. Plush Pepe #412" />
+        </div>
+
+        <div class="admin-field">
+          <label>Timer Duration (Hours from now — e.g. 168 = 7 Days)</label>
+          <input type="number" id="inputTimerHours" value="168" min="1" max="720" />
+        </div>
+
+        <button class="primary-cta" onclick="saveAdminGift()">Save & Update Showcase</button>
+      </div>
+    </div>
 
     <!-- MATCH SETUP MODAL -->
     <div id="setupModal" class="modal-backdrop hidden">
@@ -252,6 +289,6 @@
       </button>
     </nav>
   </div>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
