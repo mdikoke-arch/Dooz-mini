@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VeloMine — Weekly NFT Mining Cup</title>
+  <title>VeloFarm — Weekly Harvest Cup</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-
   <div class="app-shell">
-    <header class="glass-header">
+    <!-- TOP HEADER -->
+    <header class="farm-header">
       <div class="brand">
-        <div class="brand-logo">V</div>
+        <div class="brand-logo">🌾</div>
         <div class="brand-info">
-          <span class="brand-name">VeloMine</span>
+          <span class="brand-name">VeloFarm</span>
           <span class="brand-tag" id="seasonBadge">SEASON 1</span>
         </div>
       </div>
@@ -31,73 +29,59 @@
       </div>
     </header>
 
-    <!-- TAB 1: MINE & WEEKLY GIFT SHOWCASE -->
-    <main id="mineView" class="view active">
-      <section class="gift-showcase-card">
+    <!-- TAB 1: LARGE PANNABLE FARM VIEW -->
+    <main id="farmView" class="view active">
+      <!-- COMPACT WOODEN/GOLD PRIZE BANNER -->
+      <section class="prize-banner">
         <button id="adminEditGiftBtn" class="admin-pencil-btn hidden" onclick="openAdminGiftModal()">✏️</button>
-        <div class="showcase-badge">🔥 WEEKLY MINING CUP • #1 WINNER</div>
-
-        <div class="gift-row">
-          <div class="gift-stage">
-            <div class="gift-visual" id="giftVisual">🐸</div>
-          </div>
-          <div class="gift-meta">
+        <div class="prize-top-row">
+          <div class="gift-box-icon" id="giftVisual">🐸</div>
+          <div class="prize-details">
+            <div class="prize-tag-row">
+              <span class="cup-pill">🔥 WEEKLY GIFT CUP</span>
+              <span class="timer-mini" id="miniTimerText">06d 23h 59m 59s</span>
+            </div>
             <h2 class="gift-title" id="giftName">Plush Pepe NFT Gift</h2>
-            <div class="unlock-req-top">
+            <div class="goal-line">
               <span>Unlock Goal:</span>
               <strong id="lobbyGoalText">0 / 1,000 🏆</strong>
             </div>
-            <div class="req-bar-bg"><div class="req-bar-fill" id="lobbyGoalBar" style="width: 0%"></div></div>
+            <div class="goal-track"><div class="goal-fill" id="lobbyGoalBar" style="width: 0%"></div></div>
           </div>
-        </div>
-
-        <div class="countdown-box">
-          <div class="time-unit"><span class="time-val" id="cdDays">06</span><span class="time-lbl">DAYS</span></div>
-          <span class="time-sep">:</span>
-          <div class="time-unit"><span class="time-val" id="cdHours">23</span><span class="time-lbl">HRS</span></div>
-          <span class="time-sep">:</span>
-          <div class="time-unit"><span class="time-val" id="cdMins">59</span><span class="time-lbl">MIN</span></div>
-          <span class="time-sep">:</span>
-          <div class="time-unit"><span class="time-val sec-highlight" id="cdSecs">59</span><span class="time-lbl">SEC</span></div>
         </div>
       </section>
 
-      <!-- MINING CORE -->
-      <section class="mine-hero-card">
-        <div class="mine-top-pills">
-          <div class="mine-rate-pill">⚡ <strong id="mineRateDisplay">+6 🏆/hr</strong></div>
-          <button class="fuel-pill" id="fuelBtn" onclick="refuelRig()">⛽ Fuel: <strong id="fuelPercent">100%</strong></button>
+      <!-- LARGE DRAGGABLE ISOMETRIC MAP -->
+      <div class="map-viewport" id="mapViewport">
+        <canvas id="farmCanvas"></canvas>
+        <div class="map-hud-top">
+          <span class="hud-chip">🌱 Seed: <strong id="hudSeedName">Golden Wheat</strong></span>
+          <span class="hud-chip" id="hudWaterBadge" onclick="waterAllPlots()">💧 Water: <strong id="hudWaterPct">100%</strong></span>
         </div>
+        <button class="recenter-btn" onclick="recenterCamera()" title="Center Map">🎯</button>
+        <div class="drag-hint">👆 Drag map to explore locked VIP plots</div>
+      </div>
 
-        <div class="reactor-core" onclick="tapBoostMiner()">
-          <div class="reactor-inner">
-            <span class="reactor-emoji">⛏️</span>
-            <span class="mined-amount" id="minedPendingText">0.00 🏆</span>
-            <span class="tap-boost-lbl" id="tapPowerText">TAP (+0.05 🏆)</span>
-          </div>
+      <!-- ACTION CONTROLS -->
+      <div class="farm-controls">
+        <button class="harvest-cta" onclick="harvestAllReady()">
+          🌾 HARVEST ALL (<span id="readyHarvestCount">0</span> READY)
+        </button>
+        <div class="sub-actions">
+          <button class="water-btn" onclick="waterAllPlots()">💧 Water All</button>
+          <button class="upgrade-btn" onclick="switchTab('upgrades')">⚡ Upgrade Farm</button>
         </div>
-
-        <div class="tank-info">
-          <span>Storage (<span id="tankCapText">2h</span> max)</span>
-          <span id="tankPercentText">0%</span>
-        </div>
-        <div class="req-bar-bg"><div class="req-bar-fill cyan-fill" id="tankBarFill" style="width: 0%"></div></div>
-
-        <div class="mine-actions">
-          <button class="primary-cta" onclick="claimMinedTrophies()">Claim Trophies</button>
-          <button class="secondary-cta" onclick="switchTab('rig')">⚡ Upgrade Rig</button>
-        </div>
-      </section>
+      </div>
     </main>
 
-    <!-- TAB 2: RIG UPGRADES (RESETS WEEKLY) -->
-    <section id="rigView" class="view hidden">
+    <!-- TAB 2: FARM UPGRADES (RESETS WEEKLY) -->
+    <section id="upgradesView" class="view hidden">
       <div class="section-title">
-        <h2>Mining Rig Upgrades</h2>
+        <h2>Farm & Seed Upgrades</h2>
         <span class="reset-tag">🔄 Resets Weekly</span>
       </div>
-      <div class="info-banner">
-        💡 Upgrade your hardware to climb #1 faster. All rig levels reset to Lv.1 when a new weekly NFT prize begins!
+      <div class="info-note">
+        🚜 Expand your land and upgrade seeds to climb #1 faster. All plots and upgrades reset when a new weekly NFT prize starts!
       </div>
       <div class="upgrades-list" id="upgradesList"></div>
     </section>
@@ -105,28 +89,28 @@
     <!-- TAB 3: WEEKLY LEADERBOARD -->
     <section id="ranksView" class="view hidden">
       <div class="section-title">
-        <h2>Weekly Leaderboard</h2>
+        <h2>Harvest Leaderboard</h2>
         <span id="prizeStatusBadge" class="status-locked">🔒 LOCKED</span>
       </div>
-      <div class="prize-note">
-        🎁 #1 wins <strong id="rankPrizeName">Plush Pepe NFT Gift</strong> ONLY if they reach at least <strong id="rankMinCapText">1,000 🏆</strong> before the timer ends.
+      <div class="info-note">
+        🎁 #1 wins <strong id="rankPrizeName">Plush Pepe NFT Gift</strong> ONLY if they reach at least <strong id="rankMinCapText">1,000 🏆</strong> before timer ends.
       </div>
       <div id="leaderboardList" class="leaderboard-list"></div>
     </section>
 
-    <!-- TAB 4: WALLET -->
+    <!-- TAB 4: DIAMOND SHOP -->
     <section id="walletView" class="view hidden">
       <div class="wallet-hero">
-        <span class="w-label">YOUR ARENA BALANCE</span>
+        <span class="w-label">YOUR DIAMOND BALANCE</span>
         <div class="w-balance">💎 <span id="walletBigBalance">0.00</span></div>
-        <p>Use Diamonds to upgrade your Mining Rig and dominate the Weekly Cup.</p>
+        <p>Unlock VIP Farm Plots & Rare Seeds to win the Weekly NFT Gift.</p>
       </div>
-      <div class="section-title"><h2>Buy Diamonds</h2><span>Instant Top-Up</span></div>
+      <div class="section-title"><h2>Diamond Packs</h2><span>Instant Top-Up</span></div>
       <div class="pack-grid">
         <div class="pack-card" onclick="openPayModal(3, '0.15 TON', '20 Stars')">
           <div>
             <div class="pack-top">💎 3 <span class="mini-tag">STARTER</span></div>
-            <div class="pack-sub">Early Rig Boost</div>
+            <div class="pack-sub">Unlock extra plot or seed boost</div>
           </div>
           <div class="pack-price">0.15 TON / 20 ⭐</div>
         </div>
@@ -139,10 +123,10 @@
           <div class="pack-price highlight-price">0.6 TON / 75 ⭐</div>
         </div>
         <div class="pack-card whale" onclick="openPayModal(65, '1.8 TON', '220 Stars')">
-          <div class="pack-tag gold-tag">👑 #1 GRINDER • +30% BONUS</div>
+          <div class="pack-tag gold-tag">👑 #1 FARMER • +30% BONUS</div>
           <div>
             <div class="pack-top">💎 50 <span class="bonus-pill">+15 FREE</span></div>
-            <div class="pack-sub">65 Diamonds • Max Rig & Rank</div>
+            <div class="pack-sub">65 Diamonds • Unlock Full Map</div>
           </div>
           <div class="pack-price">1.8 TON / 220 ⭐</div>
         </div>
@@ -180,8 +164,8 @@
             <input type="number" id="inputTimerHours" value="168" min="1" max="720" />
           </div>
         </div>
-        <button class="primary-cta" onclick="saveAdminGift()">Update Prize & Timer</button>
-        <button class="danger-cta" onclick="resetWeeklySeason()">🔄 Start New Season (Reset Rigs & Trophies)</button>
+        <button class="harvest-cta" onclick="saveAdminGift()">Save Prize & Timer</button>
+        <button class="danger-cta" onclick="resetWeeklySeason()">🔄 Start New Season (Reset Plots & Trophies)</button>
       </div>
     </div>
 
@@ -206,12 +190,12 @@
 
     <!-- BOTTOM NAV -->
     <nav class="bottom-nav">
-      <button class="nav-item active" id="nav-mine" onclick="switchTab('mine')"><span class="nav-icon">⛏️</span><span>Mine</span></button>
-      <button class="nav-item" id="nav-rig" onclick="switchTab('rig')"><span class="nav-icon">⚡</span><span>Rig</span></button>
+      <button class="nav-item active" id="nav-farm" onclick="switchTab('farm')"><span class="nav-icon">🌾</span><span>Farm</span></button>
+      <button class="nav-item" id="nav-upgrades" onclick="switchTab('upgrades')"><span class="nav-icon">⚡</span><span>Upgrades</span></button>
       <button class="nav-item" id="nav-ranks" onclick="switchTab('ranks')"><span class="nav-icon">🏆</span><span>Ranks</span></button>
-      <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">💎</span><span>Wallet</span></button>
+      <button class="nav-item" id="nav-wallet" onclick="switchTab('wallet')"><span class="nav-icon">💎</span><span>Shop</span></button>
     </nav>
   </div>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
