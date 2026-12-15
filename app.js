@@ -11,9 +11,11 @@ const currentTgUser = tg?.initDataUnsafe?.user;
 const isAdmin = (currentTgUser && Number(currentTgUser.id) === ADMIN_TELEGRAM_ID) || window.location.search.includes('admin=1');
 if (isAdmin) document.getElementById('adminEditGiftBtn').classList.remove('hidden');
 
-// Load Full Pixel Valley Background Map
-const valleyMapImg = new Image();
-valleyMapImg.src = 'valley_map.jpg';
+// Load Real PNG Pixel Art Assets from /assets/
+const tex = { grass: new Image(), soil: new Image(), farmer: new Image() };
+tex.grass.src = 'assets/grass.png';
+tex.soil.src = 'assets/soil.png';
+tex.farmer.src = 'assets/farmer.png';
 
 const SEED_TYPES = [
   { lv: 1, name: 'Golden Wheat', type: 'wheat', yield: 12, growSec: 25 },
@@ -31,21 +33,20 @@ let giftConfig = JSON.parse(localStorage.getItem('velovalley_gift_cfg')) || {
   endTime: Date.now() + (7 * 24 * 60 * 60 * 1000)
 };
 
-// 3x3 Grid positioned precisely inside the fenced garden of valley_map.jpg (normalized 0..1 map coords)
 const defaultFarm = () => ({
   seedLv: 1,
   fertilizerLv: 1,
   wateredUntil: Date.now() + 3600000,
   plots: [
-    { id: 0, nx: 0.34, ny: 0.59, unlocked: true, cost: 0, plantedAt: Date.now() - 25000 },
-    { id: 1, nx: 0.50, ny: 0.59, unlocked: true, cost: 0, plantedAt: Date.now() - 15000 },
-    { id: 2, nx: 0.66, ny: 0.59, unlocked: true, cost: 0, plantedAt: Date.now() - 5000 },
-    { id: 3, nx: 0.34, ny: 0.70, unlocked: false, cost: 2, plantedAt: 0 },
-    { id: 4, nx: 0.50, ny: 0.70, unlocked: false, cost: 3, plantedAt: 0 },
-    { id: 5, nx: 0.66, ny: 0.70, unlocked: false, cost: 4, plantedAt: 0 },
-    { id: 6, nx: 0.34, ny: 0.81, unlocked: false, cost: 5, plantedAt: 0 },
-    { id: 7, nx: 0.50, ny: 0.81, unlocked: false, cost: 6, plantedAt: 0 },
-    { id: 8, nx: 0.66, ny: 0.81, unlocked: false, cost: 8, plantedAt: 0 }
+    { id: 0, gx: -1, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 25000 },
+    { id: 1, gx: 0, gy: 0, unlocked: true, cost: 0, plantedAt: Date.now() - 15000 },
+    { id: 2, gx: -1, gy: 1, unlocked: true, cost: 0, plantedAt: Date.now() - 5000 },
+    { id: 3, gx: 1, gy: 0, unlocked: false, cost: 2, plantedAt: 0 },
+    { id: 4, gx: 0, gy: 1, unlocked: false, cost: 3, plantedAt: 0 },
+    { id: 5, gx: 1, gy: 1, unlocked: false, cost: 4, plantedAt: 0 },
+    { id: 6, gx: -1, gy: 2, unlocked: false, cost: 5, plantedAt: 0 },
+    { id: 7, gx: 0, gy: 2, unlocked: false, cost: 6, plantedAt: 0 },
+    { id: 8, gx: 1, gy: 2, unlocked: false, cost: 8, plantedAt: 0 }
   ]
 });
 
@@ -76,19 +77,12 @@ function getPlotProgress(plot) {
   return Math.min(1, (Date.now() - plot.plantedAt) / effectiveGrowMs);
 }
 
-/* ================= MAP & ANIMATED PIXEL FARMER ENGINE ================= */
 const canvas = document.getElementById('farmCanvas');
 const ctx = canvas.getContext('2d');
-const MAP_SIZE = 740; // Large pannable map world
-let cam = { x: 0, y: -35, dragging: false, startX: 0, startY: 0, moved: false };
+let cam = { x: 0, y: -15, dragging: false, startX: 0, startY: 0, moved: false };
+const TILE = 86;
 
-// Animated Pixel Farmer Character
-let farmer = {
-  nx: 0.50, ny: 0.45,
-  targetNx: 0.50, targetNy: 0.45,
-  actionTimer: 0,
-  facing: 1
-};
+let farmer = { gx: 0, gy: -0.4, targetGx: 0, targetGy: -0.4, actionTimer: 0 };
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -100,7 +94,7 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function recenterCamera() {
-  cam.x = 0; cam.y = -35;
+  cam.x = 0; cam.y = -15;
   tg?.HapticFeedback?.impactOccurred?.('light');
 }
 
@@ -109,45 +103,47 @@ function pxRect(x, y, w, h, color) {
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-// Draw Crisp 16-Bit Animated Farmer (Straw Hat, Blue Overalls, Red Shirt)
-function drawPixelFarmer(x, y, t, isWalking, isWorking) {
-  const step = isWalking ? Math.sin(t * 0.02) * 3 : 0;
-  const workBounce = isWorking ? Math.abs(Math.sin(t * 0.025)) * 4 : 0;
-  const fy = y - workBounce;
-
-  // Shadow
-  pxRect(x - 10, y + 12, 20, 6, 'rgba(20, 35, 10, 0.38)');
-  // Boots
-  pxRect(x - 7, fy + 8 + step, 6, 6, '#451a03');
-  pxRect(x + 1, fy + 8 - step, 6, 6, '#451a03');
-  // Blue Overalls & Red Shirt
-  pxRect(x - 8, fy - 4, 16, 13, '#1d4ed8');
-  pxRect(x - 8, fy - 4, 16, 4, '#dc2626');
-  pxRect(x - 5, fy - 4, 3, 6, '#2563eb');
-  pxRect(x + 2, fy - 4, 3, 6, '#2563eb');
-  // Arms
-  pxRect(x - 11, fy - 3 - step, 3, 9, '#facc15');
-  pxRect(x + 8, fy - 3 + step, 3, 9, '#facc15');
-  // Face
-  pxRect(x - 7, fy - 14, 14, 10, '#fed7aa');
-  pxRect(x - 4, fy - 10, 2, 3, '#1e293b');
-  pxRect(x + 2, fy - 10, 2, 3, '#1e293b');
-  // Straw Hat
-  pxRect(x - 12, fy - 17, 24, 4, '#eab308');
-  pxRect(x - 8, fy - 23, 16, 6, '#facc15');
-  pxRect(x - 8, fy - 19, 16, 2, '#dc2626');
-
-  // Watering Can / Tool Sparkle when working
-  if (isWorking) {
-    pxRect(x + 11, fy - 2, 8, 6, '#38bdf8');
-    pxRect(x + 19, fy - 4, 4, 4, '#bae6fd');
+function drawWoodenFence(x, y, w, h) {
+  pxRect(x, y, w, 5, '#b56e35');
+  pxRect(x, y + 5, w, 2, '#592e10');
+  pxRect(x, y + h - 7, w, 5, '#b56e35');
+  pxRect(x, y + h - 2, w, 2, '#592e10');
+  for (let px = x; px <= x + w - 6; px += 20) {
+    pxRect(px, y - 4, 6, h + 6, '#854b1e');
+    pxRect(px + 1, y - 3, 4, 3, '#f59e0b');
   }
+}
+
+function drawStardewCabin(cx, cy) {
+  pxRect(cx - 46, cy + 28, 92, 10, 'rgba(20, 40, 10, 0.35)');
+  pxRect(cx - 42, cy + 16, 84, 14, '#78716c');
+  pxRect(cx - 40, cy - 16, 80, 32, '#b45309');
+  for (let y = -12; y < 16; y += 8) pxRect(cx - 40, cy + y, 80, 3, '#78350f');
+  pxRect(cx - 10, cy - 4, 20, 24, '#451a03');
+  pxRect(cx - 6, cy, 12, 20, '#92400e');
+  pxRect(cx + 2, cy + 10, 3, 3, '#facc15');
+  [cx - 30, cx + 18].forEach(wx => {
+    pxRect(wx, cy - 6, 12, 12, '#451a03');
+    pxRect(wx + 2, cy - 4, 8, 8, '#7dd3fc');
+  });
+  for (let row = 0; row < 6; row++) {
+    const rw = 96 - row * 12;
+    pxRect(cx - rw / 2, cy - 22 - row * 6, rw, 7, row % 2 === 0 ? '#dc2626' : '#b91c1c');
+  }
+  pxRect(cx + 22, cy - 58, 12, 18, '#78716c');
+}
+
+function drawPineTree(cx, cy) {
+  pxRect(cx - 4, cy + 12, 8, 14, '#592e10');
+  pxRect(cx - 18, cy - 2, 36, 16, '#166534');
+  pxRect(cx - 14, cy - 14, 28, 14, '#15803d');
+  pxRect(cx - 10, cy - 24, 20, 12, '#22c55e');
+  pxRect(cx - 4, cy - 30, 8, 8, '#4ade80');
 }
 
 function drawPlotCrop(cx, cy, type, prog, t) {
   const bob = Math.sin(t * 0.005 + cx) > 0 ? 0 : 2;
   const spots = [[-16, -12], [6, -12], [-16, 6], [6, 6]];
-
   spots.forEach(([ox, oy]) => {
     const x = cx + ox, y = cy + oy;
     if (prog < 1) {
@@ -175,39 +171,56 @@ function renderMap(t = 0) {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
 
-  const mapLeft = Math.round(w / 2 - MAP_SIZE / 2 + cam.x);
-  const mapTop = Math.round(h / 2 - MAP_SIZE / 2 + cam.y);
+  const originX = Math.round(w / 2 + cam.x - TILE / 2);
+  const originY = Math.round(h / 2 + cam.y - TILE / 2);
 
-  if (valleyMapImg.complete && valleyMapImg.naturalWidth > 0) {
-    ctx.drawImage(valleyMapImg, mapLeft, mapTop, MAP_SIZE, MAP_SIZE);
-  } else {
-    pxRect(mapLeft, mapTop, MAP_SIZE, MAP_SIZE, '#68b342');
+  // Tile Real Stardew Grass PNG Texture
+  for (let gx = -4; gx <= 4; gx++) {
+    for (let gy = -4; gy <= 4; gy++) {
+      const sx = originX + gx * TILE;
+      const sy = originY + gy * TILE;
+      if (sx < -TILE || sx > w + TILE || sy < -TILE || sy > h + TILE) continue;
+      if (tex.grass.complete && tex.grass.naturalWidth > 0) {
+        ctx.drawImage(tex.grass, sx, sy, TILE, TILE);
+      } else {
+        pxRect(sx, sy, TILE, TILE, '#74c043');
+      }
+    }
   }
 
+  // Dirt Path & Cabin
+  for (let px = -3; px <= 3; px++) {
+    pxRect(originX + px * TILE, originY - TILE + 32, TILE, 32, '#d9a773');
+    pxRect(originX + px * TILE, originY - TILE + 32, TILE, 3, '#b8824a');
+    pxRect(originX + px * TILE, originY - TILE + 61, TILE, 3, '#b8824a');
+  }
+  drawStardewCabin(originX + 10, originY - TILE * 1.15);
+
+  // Border Pine Trees
+  [[-2.1, -1.2], [-2.1, 0.6], [-2.1, 2.0], [2.1, -1.1], [2.1, 0.7], [2.1, 2.0]].forEach(([tx, ty]) => {
+    drawPineTree(originX + tx * TILE + 36, originY + ty * TILE + 36);
+  });
+
+  // Render 9 Farm Plots using Real Soil PNG Texture
   const seed = getCurrentSeed();
   let readyCount = 0;
-  const plotW = 78, plotH = 66;
 
   state.farm.plots.forEach(plot => {
-    const cx = mapLeft + plot.nx * MAP_SIZE;
-    const cy = mapTop + plot.ny * MAP_SIZE;
-    const sx = cx - plotW / 2;
-    const sy = cy - plotH / 2;
-    plot._sx = sx; plot._sy = sy; plot._w = plotW; plot._h = plotH;
+    const sx = originX + plot.gx * TILE + 6;
+    const sy = originY + plot.gy * TILE + 6;
+    const size = TILE - 12;
+    plot._sx = sx; plot._sy = sy; plot._size = size;
 
     if (!plot.unlocked) {
-      pxRect(sx, sy, plotW, plotH, 'rgba(54, 27, 8, 0.45)');
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sx, sy, plotW, plotH);
-
-      pxRect(cx - 26, cy - 11, 52, 22, '#fff9e6');
+      drawWoodenFence(sx + 2, sy + 2, size - 4, size - 4);
+      pxRect(sx + 10, sy + size / 2 - 11, size - 20, 22, '#fff9e6');
       ctx.strokeStyle = '#593114';
-      ctx.strokeRect(cx - 26, cy - 11, 52, 22);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx + 10, sy + size / 2 - 11, size - 20, 22);
       ctx.font = 'bold 11px Plus Jakarta Sans';
       ctx.fillStyle = '#361b08';
       ctx.textAlign = 'center';
-      ctx.fillText(`🔒 💎${plot.cost}`, cx, cy + 4);
+      ctx.fillText(`🔒 💎${plot.cost}`, sx + size / 2, sy + size / 2 + 4);
       return;
     }
 
@@ -215,53 +228,61 @@ function renderMap(t = 0) {
     const isReady = prog >= 1;
     if (isReady) readyCount++;
 
-    // Tilled Stardew Soil Patch
-    const isWatered = Date.now() < state.farm.wateredUntil;
-    pxRect(sx, sy, plotW, plotH, isWatered ? '#5c3114' : '#854d27');
-    for (let r = 8; r < plotH - 8; r += 11) {
-      pxRect(sx + 6, sy + r, plotW - 12, 4, isWatered ? '#42200a' : '#693919');
+    if (tex.soil.complete && tex.soil.naturalWidth > 0) {
+      ctx.drawImage(tex.soil, sx, sy, size, size);
+    } else {
+      pxRect(sx, sy, size, size, '#854d27');
     }
     ctx.strokeStyle = isReady ? '#facc15' : '#4d260b';
     ctx.lineWidth = isReady ? 3 : 2;
-    ctx.strokeRect(sx, sy, plotW, plotH);
+    ctx.strokeRect(sx, sy, size, size);
 
     if (!plot.plantedAt) {
       ctx.font = 'bold 10px Plus Jakarta Sans';
       ctx.fillStyle = '#fef3c7';
       ctx.textAlign = 'center';
-      ctx.fillText('+ PLANT', cx, cy + 4);
+      ctx.fillText('+ PLANT', sx + size / 2, sy + size / 2 + 4);
     } else {
-      drawPlotCrop(cx, cy, seed.type, prog, t);
+      drawPlotCrop(sx + size / 2, sy + size / 2, seed.type, prog, t);
       if (isReady) {
-        pxRect(cx - 24, sy + plotH - 10, 48, 16, '#fef08a');
+        pxRect(sx + size / 2 - 24, sy + size - 10, 48, 16, '#fef08a');
         ctx.strokeStyle = '#593114';
         ctx.lineWidth = 2;
-        ctx.strokeRect(cx - 24, sy + plotH - 10, 48, 16);
+        ctx.strokeRect(sx + size / 2 - 24, sy + size - 10, 48, 16);
         ctx.fillStyle = '#361b08';
         ctx.font = 'bold 10px Plus Jakarta Sans';
         ctx.textAlign = 'center';
-        ctx.fillText(`+${seed.yield} 🏆`, cx, sy + plotH + 2);
+        ctx.fillText(`+${seed.yield} 🏆`, sx + size / 2, sy + size + 2);
       } else {
-        pxRect(sx + 10, sy + plotH - 9, plotW - 20, 5, '#2b1304');
-        pxRect(sx + 10, sy + plotH - 9, (plotW - 20) * prog, 5, '#4ade80');
+        pxRect(sx + 10, sy + size - 9, size - 20, 5, '#2b1304');
+        pxRect(sx + 10, sy + size - 9, (size - 20) * prog, 5, '#4ade80');
       }
     }
   });
 
-  // Update & Render Animated Farmer Walking to Target Plot
-  const dx = farmer.targetNx - farmer.nx;
-  const dy = farmer.targetNy - farmer.ny;
+  // Update & Draw Animated Pixel Farmer PNG Sprite
+  const dx = farmer.targetGx - farmer.gx;
+  const dy = farmer.targetGy - farmer.gy;
   const dist = Math.hypot(dx, dy);
-  const isWalking = dist > 0.005;
+  const isWalking = dist > 0.03;
   if (isWalking) {
-    farmer.nx += (dx / dist) * 0.006;
-    farmer.ny += (dy / dist) * 0.006;
+    farmer.gx += (dx / dist) * 0.04;
+    farmer.gy += (dy / dist) * 0.04;
   }
   if (farmer.actionTimer > 0) farmer.actionTimer--;
 
-  const fx = mapLeft + farmer.nx * MAP_SIZE;
-  const fy = mapTop + farmer.ny * MAP_SIZE;
-  drawPixelFarmer(fx, fy, t, isWalking, farmer.actionTimer > 0);
+  const bobY = (isWalking || farmer.actionTimer > 0) ? Math.abs(Math.sin(t * 0.02)) * 4 : 0;
+  const fx = originX + farmer.gx * TILE + TILE / 2;
+  const fy = originY + farmer.gy * TILE + TILE / 2 - bobY;
+
+  pxRect(fx - 10, fy + 15 + bobY, 20, 5, 'rgba(20, 35, 10, 0.35)');
+  if (tex.farmer.complete && tex.farmer.naturalWidth > 0) {
+    ctx.drawImage(tex.farmer, fx - 16, fy - 20, 32, 38);
+  }
+  if (farmer.actionTimer > 0) {
+    pxRect(fx + 14, fy - 4, 8, 6, '#38bdf8');
+    pxRect(fx + 22, fy - 6, 4, 4, '#bae6fd');
+  }
 
   document.getElementById('readyHarvestCount').textContent = readyCount;
   requestAnimationFrame(renderMap);
@@ -274,8 +295,8 @@ function onPointerMove(x, y) {
   if (!cam.dragging) return;
   const nx = x - cam.startX, ny = y - cam.startY;
   if (Math.abs(nx - cam.x) > 5 || Math.abs(ny - cam.y) > 5) cam.moved = true;
-  cam.x = Math.max(-180, Math.min(180, nx));
-  cam.y = Math.max(-210, Math.min(180, ny));
+  cam.x = Math.max(-150, Math.min(150, nx));
+  cam.y = Math.max(-130, Math.min(130, ny));
 }
 function onPointerUp(clientX, clientY) {
   if (!cam.dragging) return;
@@ -293,16 +314,16 @@ viewport.addEventListener('touchstart', e => { const t = e.touches[0]; onPointer
 viewport.addEventListener('touchmove', e => { const t = e.touches[0]; onPointerMove(t.clientX, t.clientY); }, { passive: true });
 viewport.addEventListener('touchend', e => { const t = e.changedTouches[0]; onPointerUp(t.clientX, t.clientY); });
 
-function sendFarmerTo(nx, ny) {
-  farmer.targetNx = nx;
-  farmer.targetNy = ny - 0.04;
+function sendFarmerTo(gx, gy) {
+  farmer.targetGx = gx;
+  farmer.targetGy = gy - 0.35;
   farmer.actionTimer = 45;
 }
 
 function handleMapTap(tx, ty) {
   for (const plot of state.farm.plots) {
-    if (tx >= plot._sx && tx <= plot._sx + plot._w && ty >= plot._sy && ty <= plot._sy + plot._h) {
-      sendFarmerTo(plot.nx, plot.ny);
+    if (tx >= plot._sx && tx <= plot._sx + plot._size && ty >= plot._sy && ty <= plot._sy + plot._size) {
+      sendFarmerTo(plot.gx, plot.gy);
       if (!plot.unlocked) {
         if (state.balance < plot.cost) {
           switchTab('wallet');
@@ -343,7 +364,7 @@ function harvestAllReady() {
     if (p.unlocked && getPlotProgress(p) >= 1) {
       harvested += seed.yield;
       p.plantedAt = Date.now();
-      sendFarmerTo(p.nx, p.ny);
+      sendFarmerTo(p.gx, p.gy);
     }
   });
   if (harvested === 0) return tg?.showAlert?.('Crops are still growing! Tap plots or water them to speed up.');
@@ -354,7 +375,7 @@ function harvestAllReady() {
 
 function waterAllPlots() {
   state.farm.wateredUntil = Date.now() + 3600000;
-  sendFarmerTo(0.50, 0.65);
+  sendFarmerTo(0, 0);
   saveFarm(); updateWaterHUD();
   tg?.HapticFeedback?.impactOccurred?.('medium');
   tg?.showAlert?.('💧 Soil watered! +20% growth speed active.');
