@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Empty Valley Map — Zoom & Pan</title>
+  <title>Valley Map — Cabin & Chimney Smoke</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -17,16 +17,84 @@
       cursor: grab;
     }
     #viewport:active { cursor: grabbing; }
-    #mapImg {
+
+    #world {
       position: absolute;
       width: 1100px;
       height: 1100px;
-      max-width: none;
-      image-rendering: pixelated;
       transform-origin: 0 0;
       will-change: transform;
+    }
+    #mapImg {
+      position: absolute;
+      inset: 0;
+      width: 1100px;
+      height: 1100px;
+      image-rendering: pixelated;
       pointer-events: none;
     }
+
+    /* Exact Cabin Sprite placed in the top-right clearing below the cliff */
+    .cabin-wrap {
+      position: absolute;
+      left: 700px;
+      top: 175px;
+      width: 240px;
+      height: 240px;
+      pointer-events: none;
+    }
+    .cabin-sprite {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 8px 6px rgba(18, 38, 8, 0.38));
+    }
+
+    /* Animated Pixel Chimney Smoke aligned to cabin.png chimney top */
+    .chimney-smoke-box {
+      position: absolute;
+      left: 155px;
+      top: 38px;
+      width: 24px;
+      height: 24px;
+    }
+    .smoke-puff {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      box-shadow:
+        -3px 2px 0 #e2e8f0,
+        3px -2px 0 #f8fafc,
+        0 3px 0 #cbd5e1;
+      opacity: 0;
+      animation: pixelSmokeRise 3.2s infinite ease-out;
+    }
+    .smoke-puff.p2 { animation-delay: 1.05s; }
+    .smoke-puff.p3 { animation-delay: 2.1s; }
+
+    @keyframes pixelSmokeRise {
+      0% {
+        transform: translate(0px, 0px) scale(0.65);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.92;
+      }
+      60% {
+        transform: translate(9px, -25px) scale(1.15);
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate(18px, -50px) scale(1.55);
+        opacity: 0;
+      }
+    }
+
+    /* Zoom Controls */
     .zoom-controls {
       position: fixed;
       bottom: 20px;
@@ -55,7 +123,18 @@
 </head>
 <body>
   <div id="viewport">
-    <img id="mapImg" src="map_bg.jpg" alt="Valley Map" />
+    <div id="world">
+      <img id="mapImg" src="map_bg.jpg" alt="Valley Map" />
+
+      <div class="cabin-wrap">
+        <img class="cabin-sprite" src="cabin.png" alt="Cozy Cabin" />
+        <div class="chimney-smoke-box">
+          <div class="smoke-puff p1"></div>
+          <div class="smoke-puff p2"></div>
+          <div class="smoke-puff p3"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="zoom-controls">
@@ -69,7 +148,7 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     const viewport = document.getElementById('viewport');
-    const mapImg = document.getElementById('mapImg');
+    const world = document.getElementById('world');
     const MAP_SIZE = 1100;
 
     let cam = { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0, pinchDist: 0, pinchScale: 1 };
@@ -97,7 +176,7 @@
         cam.y = Math.max(window.innerHeight - scaledH, Math.min(0, cam.y));
       }
 
-      mapImg.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
+      world.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
     }
 
     function zoomAt(newScale, cx, cy) {
@@ -117,15 +196,14 @@
 
     function resetView() {
       cam.scale = 1;
-      cam.x = (window.innerWidth - MAP_SIZE) / 2;
-      cam.y = (window.innerHeight - MAP_SIZE) / 2;
+      cam.x = Math.min(0, window.innerWidth / 2 - 780);
+      cam.y = Math.min(0, window.innerHeight / 2 - 320);
       clampAndRender();
     }
 
     window.addEventListener('resize', clampAndRender);
     resetView();
 
-    // Mouse Drag & Wheel Zoom
     viewport.addEventListener('mousedown', e => {
       cam.dragging = true;
       cam.startX = e.clientX - cam.x;
@@ -143,7 +221,6 @@
       zoomAt(cam.scale - e.deltaY * 0.0012, e.clientX, e.clientY);
     }, { passive: false });
 
-    // Touch Drag & Two-Finger Pinch Zoom
     function getTouchDist(t1, t2) {
       return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
     }
