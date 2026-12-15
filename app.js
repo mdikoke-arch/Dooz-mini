@@ -11,11 +11,17 @@ const currentTgUser = tg?.initDataUnsafe?.user;
 const isAdmin = (currentTgUser && Number(currentTgUser.id) === ADMIN_TELEGRAM_ID) || window.location.search.includes('admin=1');
 if (isAdmin) document.getElementById('adminEditGiftBtn').classList.remove('hidden');
 
+// Load 3D PNG Sprites
+const sprites = { barn: new Image(), empty: new Image(), ripe: new Image() };
+sprites.barn.src = 'barn.png';
+sprites.empty.src = 'plot_empty.png';
+sprites.ripe.src = 'plot_ripe.png';
+
 const SEED_TYPES = [
-  { lv: 1, name: 'Golden Wheat', type: 'wheat', yield: 12, growSec: 25 },
-  { lv: 2, name: 'Ruby Strawberries', type: 'berry', yield: 28, growSec: 30 },
-  { lv: 3, name: 'Sun Pumpkins', type: 'pumpkin', yield: 55, growSec: 35 },
-  { lv: 4, name: 'Magic Apple Tree', type: 'tree', yield: 110, growSec: 40 }
+  { lv: 1, name: 'Golden Wheat', yield: 12, growSec: 25 },
+  { lv: 2, name: 'Ruby Strawberries', yield: 28, growSec: 30 },
+  { lv: 3, name: 'Sun Pumpkins', yield: 55, growSec: 35 },
+  { lv: 4, name: 'Magic Apple Harvest', yield: 110, growSec: 40 }
 ];
 
 let giftConfig = JSON.parse(localStorage.getItem('velofarm_gift_cfg')) || {
@@ -73,8 +79,8 @@ function getPlotProgress(plot) {
 
 const canvas = document.getElementById('farmCanvas');
 const ctx = canvas.getContext('2d');
-let cam = { x: 0, y: 35, dragging: false, startX: 0, startY: 0, moved: false };
-const TILE_W = 108, TILE_H = 56;
+let cam = { x: 0, y: 40, dragging: false, startX: 0, startY: 0, moved: false };
+const TILE_W = 118, TILE_H = 62;
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
@@ -86,7 +92,7 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function recenterCamera() {
-  cam.x = 0; cam.y = 35;
+  cam.x = 0; cam.y = 40;
   tg?.HapticFeedback?.impactOccurred?.('light');
 }
 
@@ -99,206 +105,39 @@ function isoToScreen(gx, gy) {
   };
 }
 
-function draw3DBlock(cx, cy, w, h, depth, topColor, leftColor, rightColor, strokeColor) {
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - h / 2 + depth + 4);
-  ctx.lineTo(cx + w / 2 + 3, cy + depth + 4);
-  ctx.lineTo(cx, cy + h / 2 + depth + 4);
-  ctx.lineTo(cx - w / 2 - 3, cy + depth + 4);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(25, 45, 12, 0.25)';
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(cx - w / 2, cy);
-  ctx.lineTo(cx, cy + h / 2);
-  ctx.lineTo(cx, cy + h / 2 + depth);
-  ctx.lineTo(cx - w / 2, cy + depth);
-  ctx.closePath();
-  ctx.fillStyle = leftColor;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(cx + w / 2, cy);
-  ctx.lineTo(cx, cy + h / 2);
-  ctx.lineTo(cx, cy + h / 2 + depth);
-  ctx.lineTo(cx + w / 2, cy + depth);
-  ctx.closePath();
-  ctx.fillStyle = rightColor;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - h / 2);
-  ctx.lineTo(cx + w / 2, cy);
-  ctx.lineTo(cx, cy + h / 2);
-  ctx.lineTo(cx - w / 2, cy);
-  ctx.closePath();
-  ctx.fillStyle = topColor;
-  ctx.fill();
-  if (strokeColor) {
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+function drawSpriteCentered(img, cx, cy, size) {
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
+    return true;
   }
+  return false;
 }
-
-function draw3DBarn(cx, cy) {
-  draw3DBlock(cx, cy - 16, 76, 40, 34, '#b91c1c', '#dc2626', '#991b1b', '#7f1d1d');
-  ctx.beginPath();
-  ctx.moveTo(cx - 42, cy - 16);
-  ctx.lineTo(cx - 24, cy - 42);
-  ctx.lineTo(cx + 14, cy - 60);
-  ctx.lineTo(cx + 42, cy - 26);
-  ctx.lineTo(cx, cy + 4);
-  ctx.closePath();
-  ctx.fillStyle = '#ef4444';
-  ctx.fill();
-  ctx.strokeStyle = '#fef2f2';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = '#fffbeb';
-  ctx.beginPath();
-  ctx.moveTo(cx - 26, cy + 4);
-  ctx.lineTo(cx - 10, cy + 12);
-  ctx.lineTo(cx - 10, cy + 32);
-  ctx.lineTo(cx - 26, cy + 24);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function draw3DWindmill(cx, cy, t) {
-  draw3DBlock(cx, cy - 10, 44, 24, 48, '#d97706', '#b45309', '#78350f', '#451a03');
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath();
-  ctx.arc(cx, cy - 14, 18, Math.PI, 0);
-  ctx.fill();
-
-  ctx.save();
-  ctx.translate(cx + 6, cy - 12);
-  ctx.rotate(t * 0.0015);
-  for (let i = 0; i < 4; i++) {
-    ctx.rotate(Math.PI / 2);
-    ctx.fillStyle = '#fef3c7';
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(-3, 0, 6, 36);
-    ctx.strokeRect(-3, 0, 6, 36);
-  }
-  ctx.restore();
-}
-
-function draw3DTree(cx, cy) {
-  ctx.fillStyle = '#78350f';
-  ctx.fillRect(cx - 4, cy - 14, 8, 18);
-  const puffs = [
-    { dx: -10, dy: -18, r: 14, col: '#15803d' },
-    { dx: 10, dy: -18, r: 14, col: '#166534' },
-    { dx: 0, dy: -28, r: 17, col: '#22c55e' },
-    { dx: -4, dy: -31, r: 9, col: '#4ade80' }
-  ];
-  puffs.forEach(p => {
-    ctx.beginPath();
-    ctx.arc(cx + p.dx, cy + p.dy, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = p.col;
-    ctx.fill();
-  });
-}
-function draw3DCrop(cx, cy, type, prog, t) {
-  const sway = Math.sin(t * 0.004 + cx) * 2;
-  if (prog < 1) {
-    const h = 8 + prog * 14;
-    [-16, 0, 16].forEach(ox => {
-      ctx.strokeStyle = '#16a34a';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + ox, cy + 2);
-      ctx.quadraticCurveTo(cx + ox + sway, cy - h / 2, cx + ox - 5, cy - h);
-      ctx.stroke();
-      ctx.fillStyle = '#4ade80';
-      ctx.beginPath();
-      ctx.ellipse(cx + ox + 4, cy - h + 3, 5, 2.5, 0.4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    return;
-  }
-
-  if (type === 'wheat') {
-    for (let i = -22; i <= 22; i += 11) {
-      ctx.strokeStyle = '#ca8a04';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + i, cy + 4);
-      ctx.lineTo(cx + i + sway, cy - 22);
-      ctx.stroke();
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.ellipse(cx + i + sway, cy - 22, 4.5, 9, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#a16207';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-  } else if (type === 'berry') {
-    [[-16, -2], [16, -2], [0, -10], [0, 6]].forEach(([ox, oy]) => {
-      ctx.fillStyle = '#15803d';
-      ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(cx + ox - 3, cy + oy - 2, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + ox + 4, cy + oy + 1, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fecaca';
-      ctx.beginPath(); ctx.arc(cx + ox - 4, cy + oy - 3, 1.5, 0, Math.PI * 2); ctx.fill();
-    });
-  } else if (type === 'pumpkin') {
-    [[-14, 0], [14, 0], [0, -8]].forEach(([ox, oy]) => {
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 5, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#16a34a';
-      ctx.fillRect(cx + ox - 1.5, cy + oy - 11, 3, 4);
-    });
-  } else {
-    draw3DTree(cx, cy + 4);
-    [[-8, -22], [7, -20], [0, -30]].forEach(([ax, ay]) => {
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(cx + ax, cy + ay, 4, 0, Math.PI * 2); ctx.fill();
-    });
-  }
-}
-
-function renderMap(t = 0) {
+function renderMap() {
   const w = canvas.parentElement.clientWidth;
   const h = canvas.parentElement.clientHeight;
   ctx.clearRect(0, 0, w, h);
 
-  const islandCenter = isoToScreen(0.4, 0.4);
-  draw3DBlock(islandCenter.sx, islandCenter.sy + 14, 520, 275, 26, '#74c641', '#5ca632', '#468524', '#86efac');
-
-  for (let gx = -2; gx <= 3; gx++) {
-    for (let gy = -2; gy <= 3; gy++) {
+  // Soft Lush Grass Meadow Tiles
+  for (let gx = -4; gx <= 4; gx++) {
+    for (let gy = -4; gy <= 4; gy++) {
       const { sx, sy } = isoToScreen(gx, gy);
-      const shade = (gx + gy) % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.03)';
+      if (sx < -140 || sx > w + 140 || sy < -90 || sy > h + 90) continue;
       ctx.beginPath();
       ctx.moveTo(sx, sy - TILE_H / 2);
       ctx.lineTo(sx + TILE_W / 2, sy);
       ctx.lineTo(sx, sy + TILE_H / 2);
       ctx.lineTo(sx - TILE_W / 2, sy);
       ctx.closePath();
-      ctx.fillStyle = shade;
+      ctx.fillStyle = (gx + gy) % 2 === 0 ? '#77c642' : '#6fbe3b';
       ctx.fill();
     }
   }
 
-  const barnPos = isoToScreen(-1.6, -1.3);
-  draw3DBarn(barnPos.sx, barnPos.sy);
+  // Draw 3D Barn, Silo & Windmill Sprite at Top-Left of Map
+  const barnPos = isoToScreen(-1.35, -1.35);
+  drawSpriteCentered(sprites.barn, barnPos.sx, barnPos.sy - 18, 195);
 
-  const millPos = isoToScreen(2.2, -1.4);
-  draw3DWindmill(millPos.sx, millPos.sy, t);
-
-  const tree1 = isoToScreen(-2.1, 1.4);
-  draw3DTree(tree1.sx, tree1.sy);
-
+  // Render 3D Farm Plot Sprites Back-to-Front
   const sortedPlots = [...state.farm.plots].sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
   const seed = getCurrentSeed();
   let readyCount = 0;
@@ -308,11 +147,20 @@ function renderMap(t = 0) {
     plot._sx = sx; plot._sy = sy;
 
     if (!plot.unlocked) {
-      draw3DBlock(sx, sy, TILE_W - 6, TILE_H - 4, 8, 'rgba(132, 204, 22, 0.65)', '#4d7c0f', '#3f6212', '#d97706');
-      ctx.font = 'bold 12px Plus Jakarta Sans';
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      drawSpriteCentered(sprites.empty, sx, sy, 128);
+      ctx.restore();
+
+      // Diamond Lock Pill
+      ctx.fillStyle = 'rgba(69, 26, 3, 0.85)';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(sx - 28, sy - 11, 56, 22, 11); ctx.fill(); ctx.stroke();
+      ctx.font = 'bold 11px Plus Jakarta Sans';
       ctx.fillStyle = '#fef3c7';
       ctx.textAlign = 'center';
-      ctx.fillText(`🔒 💎 ${plot.cost}`, sx, sy + 4);
+      ctx.fillText(`🔒 💎${plot.cost}`, sx, sy + 4);
       return;
     }
 
@@ -320,41 +168,35 @@ function renderMap(t = 0) {
     const isReady = prog >= 1;
     if (isReady) readyCount++;
 
-    draw3DBlock(
-      sx, sy, TILE_W - 4, TILE_H - 2, 10,
-      isReady ? '#92400e' : '#78350f',
-      '#5c280b',
-      '#451a03',
-      isReady ? '#facc15' : '#d97706'
-    );
-
-    if (!plot.plantedAt) {
-      ctx.font = 'bold 11px Plus Jakarta Sans';
-      ctx.fillStyle = '#fde68a';
+    if (isReady) {
+      drawSpriteCentered(sprites.ripe, sx, sy - 4, 134);
+      // Floating Trophy Badge
+      ctx.fillStyle = '#fef08a';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(sx - 26, sy - 42, 52, 19, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 10.5px Plus Jakarta Sans';
       ctx.textAlign = 'center';
-      ctx.fillText('+ PLANT', sx, sy + 4);
+      ctx.fillText(`+${seed.yield} 🏆`, sx, sy - 29);
     } else {
-      draw3DCrop(sx, sy, seed.type, prog, t);
-      if (isReady) {
-        ctx.fillStyle = '#fef08a';
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(sx - 25, sy - 42, 50, 19, 9); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#78350f';
-        ctx.font = 'bold 10.5px Plus Jakarta Sans';
+      drawSpriteCentered(sprites.empty, sx, sy, 128);
+      if (!plot.plantedAt) {
+        ctx.font = 'bold 11px Plus Jakarta Sans';
+        ctx.fillStyle = '#fef3c7';
         ctx.textAlign = 'center';
-        ctx.fillText(`+${seed.yield} 🏆`, sx, sy - 29);
+        ctx.fillText('+ PLANT', sx, sy + 4);
       } else {
-        ctx.fillStyle = 'rgba(0,0,0,0.5)';
-        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 12, 40, 6, 3); ctx.fill();
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(prog < 0.5 ? '🌱' : '🌿', sx, sy - 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 9, 40, 6, 3); ctx.fill();
         ctx.fillStyle = '#4ade80';
-        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 12, 40 * prog, 6, 3); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(sx - 20, sy + 9, 40 * prog, 6, 3); ctx.fill();
       }
     }
   });
-
-  const tree2 = isoToScreen(2.1, 1.8);
-  draw3DTree(tree2.sx, tree2.sy);
 
   document.getElementById('readyHarvestCount').textContent = readyCount;
   requestAnimationFrame(renderMap);
@@ -367,8 +209,8 @@ function onPointerMove(x, y) {
   if (!cam.dragging) return;
   const nx = x - cam.startX, ny = y - cam.startY;
   if (Math.abs(nx - cam.x) > 5 || Math.abs(ny - cam.y) > 5) cam.moved = true;
-  cam.x = Math.max(-180, Math.min(180, nx));
-  cam.y = Math.max(-110, Math.min(150, ny));
+  cam.x = Math.max(-190, Math.min(190, nx));
+  cam.y = Math.max(-120, Math.min(160, ny));
 }
 function onPointerUp(clientX, clientY) {
   if (!cam.dragging) return;
@@ -455,11 +297,10 @@ setInterval(updateWaterHUD, 2000);
 function renderUpgrades() {
   const nextSeed = SEED_TYPES[state.farm.seedLv];
   const lockedCount = state.farm.plots.filter(p => !p.unlocked).length;
-  const icons = { wheat: '🌾', berry: '🍓', pumpkin: '🎃', tree: '🍎' };
 
   const list = [
     {
-      key: 'seedLv', icon: nextSeed ? icons[nextSeed.type] : '👑',
+      key: 'seedLv', icon: '🌾',
       name: nextSeed ? `Unlock ${nextSeed.name}` : 'Max Seed Unlocked',
       lv: state.farm.seedLv,
       desc: nextSeed ? `Increases harvest yield to +${nextSeed.yield} 🏆 per plot` : 'Highest yield active',
