@@ -332,8 +332,30 @@
         }
 
         const fb = document.getElementById('fire-btn');
-        fb.addEventListener('pointerdown', (e) => { e.preventDefault(); fireHeld = true; playerShoot(); });
-        window.addEventListener('pointerup', () => fireHeld = false); fb.addEventListener('touchend', () => fireHeld = false);
+        let fId = null, fx = 0, fy = 0;
+        fb.addEventListener('touchstart', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const t = e.changedTouches[0];
+            fId = t.identifier; fx = t.clientX; fy = t.clientY;
+            fireHeld = true; playerShoot();
+        }, { passive: false });
+        fb.addEventListener('touchmove', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            for (const t of e.changedTouches) {
+                if (t.identifier === fId) {
+                    yaw -= (t.clientX - fx) * 0.0075;
+                    pitch = Math.max(-0.55, Math.min(0.55, pitch - (t.clientY - fy) * 0.006));
+                    fx = t.clientX; fy = t.clientY;
+                }
+            }
+        }, { passive: false });
+        const endF = (e) => {
+            for (const t of e.changedTouches) {
+                if (t.identifier === fId) { fId = null; fireHeld = false; }
+            }
+        };
+        fb.addEventListener('touchend', endF);
+        fb.addEventListener('touchcancel', endF);
         window.addEventListener('resize', () => { const w = window.innerWidth, h = window.innerHeight; lobbyCamera.aspect = w/h; lobbyCamera.updateProjectionMatrix(); arenaCamera.aspect = w/h; arenaCamera.updateProjectionMatrix(); renderer.setSize(w,h); });
 
         function animate() {
